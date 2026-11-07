@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>artcokiechoicespro - README</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --text: #1f2933;
+            --muted: #5f6b7a;
+            --border: #d8dee6;
+            --panel: #f6f8fa;
+            --accent: #0b7285;
+        }
+        body {
+            margin: 0;
+            background: #fff;
+            color: var(--text);
+            font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+        }
+        main {
+            max-width: 1040px;
+            margin: 0 auto;
+            padding: 32px 24px 56px;
+        }
+        h1, h2, h3, h4 {
+            line-height: 1.25;
+            margin: 1.8em 0 .6em;
+        }
+        h1 {
+            margin-top: 0;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+            font-size: 2rem;
+        }
+        h2 {
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+            font-size: 1.45rem;
+        }
+        h3 {
+            font-size: 1.18rem;
+        }
+        p {
+            margin: .7em 0;
+        }
+        a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        blockquote {
+            margin: 1em 0;
+            padding: .7em 1em;
+            color: var(--muted);
+            border-left: 4px solid var(--border);
+            background: var(--panel);
+        }
+        code {
+            padding: .15em .35em;
+            border-radius: 4px;
+            background: var(--panel);
+            font-family: Consolas, Monaco, "Courier New", monospace;
+            font-size: .92em;
+        }
+        pre {
+            overflow: auto;
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--panel);
+        }
+        pre code {
+            padding: 0;
+            background: transparent;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1em 0;
+        }
+        th, td {
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            vertical-align: top;
+        }
+        th {
+            background: var(--panel);
+            text-align: left;
+        }
+        ul, ol {
+            padding-left: 1.5em;
+        }
+        hr {
+            border: 0;
+            border-top: 1px solid var(--border);
+            margin: 2em 0;
+        }
+        .generated-note {
+            margin-bottom: 24px;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--panel);
+            color: var(--muted);
+            font-size: .92em;
+        }
+    </style>
+</head>
+<body>
+<main>
+    <div class="generated-note">Generated from the Markdown source included with the module.</div>
+<h1>Art Cookie Choices Pro</h1>
+<p>Art Cookie Choices Pro is a PrestaShop module by Tecnoacquisti.com / Arte e Informatica for managing a GDPR-oriented cookie banner with granular consent preferences.</p>
+<p>The module is designed for PrestaShop 1.7, 8 and 9, including both Classic and Hummingbird-based themes. It supports Google Consent Mode v2 and Microsoft UET Consent Mode without requiring core overrides.</p>
+<h2>Features</h2>
+<ul>
+<li>Cookie banner with accept, reject, customize and close actions.</li>
+<li>Dedicated cookie preferences popup with category-level consent choices.</li>
+<li>Footer link and customer account link to reopen cookie preferences.</li>
+<li>Consent reset controller protected by module token.</li>
+<li>Granular preferences stored in <code>displayCookieConsentPreferences</code>.</li>
+<li>Backward-compatible consent flag stored in <code>displayCookieConsent</code>.</li>
+<li>Consent version stored in <code>displayCookieConsentVersion</code>, with an automatic counter enabled by default.</li>
+<li>Consent preference cookies expire after six months and use <code>SameSite=Lax</code>, with <code>Secure</code> on HTTPS pages.</li>
+<li>Optional lightweight server-side consent log with anonymized IP, hashed technical identifiers, consent action and retention cleanup.</li>
+<li>Configurable banner position: top, bottom or center.</li>
+<li>Configurable optional cookie categories:</li>
+<li>Functional cookies</li>
+<li>Analytics cookies</li>
+<li>Performance cookies</li>
+<li>Advertising cookies</li>
+<li>Other cookies</li>
+<li>Google Consent Mode v2 support.</li>
+<li>Microsoft UET Consent Mode support.</li>
+<li>SEO protection that hides cookie UI from configured crawler user agents.</li>
+<li>Localized installation defaults for English, Italian, Spanish, French and German.</li>
+<li>Module translations aligned for English, Italian, Spanish, French, German,</li>
+</ul>
+<p>  British English and Polish.</p>
+<ul>
+<li>Theme-friendly markup and CSS, with a native account-page tile layout.</li>
+</ul>
+<h2>Compatibility</h2>
+<table><thead><tr><th>PrestaShop version</th><th>Status</th></tr></thead><tbody><tr><td>1.7.x</td><td>Supported</td></tr><tr><td>8.x</td><td>Supported</td></tr><tr><td>9.x</td><td>Supported</td></tr><tr><td>1.6.x</td><td>Not supported</td></tr></tbody></table>
+<h2>Installation</h2>
+<ol>
+<li>Download the release ZIP package.</li>
+<li>In the PrestaShop back office, open Modules &gt; Module Manager.</li>
+<li>Upload and install the ZIP package.</li>
+<li>Configure banner copy, button labels, privacy link, categories and consent mode.</li>
+</ol>
+<p>Release ZIP files are built from Git tags and use the <code>artcokiechoicespro/</code> archive prefix, so the module extracts into the expected directory name.</p>
+<h2>Cookie Preferences</h2>
+<p>The customize button opens a dedicated preferences popup. Its footer includes:</p>
+<ul>
+<li>Cancel: opens the consent reset controller.</li>
+<li>Reject all: rejects all optional categories.</li>
+<li>Accept selection: saves the selected categories.</li>
+<li>Accept all: accepts every category.</li>
+</ul>
+<p>The footer and account-page links open the preferences popup instead of resetting cookies immediately. The reset controller remains available through the Cancel button inside the preferences popup.</p>
+<p>Consent choices are stored for six months. The module stores a consent version in the visitor cookie and, by default, increments it automatically when module settings are saved. Existing visitors will then be asked to review their preferences again after relevant banner, category, provider or policy changes.</p>
+<p>The automatic consent version counter is available in the advanced configuration and is enabled by default.</p>
+<h2>Server-Side Consent Log</h2>
+<p>The server-side consent log is disabled by default. When enabled, the module stores a lightweight proof record for each changed consent choice:</p>
+<ul>
+<li>Shop ID, guest ID and customer ID when the customer is logged in.</li>
+<li>Consent version, action and normalized category preferences.</li>
+<li>Anonymized IP address.</li>
+<li>SHA-256 hashes of the IP address, user agent and full consent record.</li>
+</ul>
+<p>The module does not store the full IP address or the full user agent in the log table. Retention can be configured to 6, 12 or 24 months; cleanup runs automatically when a new consent record is written. The default retention is 12 months.</p>
+<p>The Consent log tab includes log configuration and export. Merchants can download the minimized consent log in CSV, JSON or XML format, optionally filtered by date range and consent action. The consent version is included in the exported file.</p>
+<h2>Account Page Link</h2>
+<p>The module registers <code>displayCustomerAccount</code> and adds a standard account-page tile. The tile uses the native PrestaShop account layout classes and a Material Icons icon for visual consistency with Classic and Hummingbird themes.</p>
+<h2>SEO Protection</h2>
+<p>SEO protection is enabled by default. When the request user agent matches a configured crawler signature, the module does not render the banner, preferences popup, CSS, or preference links.</p>
+<p>The default crawler list includes:</p>
+<pre><code>Googlebot
+Google-InspectionTool
+AdsBot-Google
+Mediapartners-Google
+bingbot
+BingPreview
+AdIdxBot
+MicrosoftPreview
+DuckDuckBot
+YandexBot
+Applebot
+facebookexternalhit
+facebot
+Twitterbot
+LinkedInBot
+Pinterestbot</code></pre>
+<p>The list accepts one signature per line. Comma-separated values are also accepted. Matching is case-insensitive.</p>
+<h2>Localized Defaults</h2>
+<p>On installation, the module preconfigures banner text and the following labels for English, Italian, Spanish, French and German:</p>
+<ul>
+<li>Privacy link text</li>
+<li>Reject button text</li>
+<li>Accept button text</li>
+<li>Customize button text</li>
+<li>Save preferences button text</li>
+</ul>
+<p>Any other active language falls back to English. Existing merchant-customized texts are not overwritten by upgrades.</p>
+<p>The module translation files also include the same interface keys for English, Italian, Spanish, French, German, British English and Polish, so back-office and front-office labels remain available through the PrestaShop translation system.</p>
+<h2>Consent Mode Mapping</h2>
+<p>Google Consent Mode v2 signals are updated after user choices:</p>
+<ul>
+<li>Advertising cookies: <code>ad_storage</code>, <code>ad_user_data</code>, <code>ad_personalization</code></li>
+<li>Analytics cookies: <code>analytics_storage</code></li>
+<li>Performance cookies: <code>analytics_storage</code></li>
+<li>Functional cookies: <code>functionality_storage</code>, <code>personalization_storage</code></li>
+<li>Necessary cookies: <code>security_storage</code></li>
+</ul>
+<p>Microsoft UET <code>ad_storage</code> is mapped to the advertising category.</p>
+<p>For Google Tag Assistant validation, keep Art Cookie Choices Pro before any GA4, Google Tag Manager, Google Ads or Conversion Linker module in the PrestaShop <code>displayHeader</code> hook order. The module sets Consent Mode defaults in the header, and Google requires those defaults to run before any tag reads consent state.</p>
+<h2>Release Notes</h2>
+<p>Version <code>1.6.4</code> includes:</p>
+<ul>
+<li>Six-month consent preference cookie lifetime.</li>
+<li>Automatic consent version counter to invalidate old choices after relevant changes.</li>
+<li>Optional server-side consent log with anonymized technical identifiers and configurable retention.</li>
+<li>Consent log export in CSV, JSON and XML formats.</li>
+<li>Guest ID in the consent log to improve anonymous visitor traceability.</li>
+<li>Removal of the legacy bundled jQuery loader; the banner now runs only on native JavaScript.</li>
+<li><code>SameSite=Lax</code> and <code>Secure</code> on HTTPS for technical consent cookies.</li>
+<li>Better keyboard and focus handling in the preferences popup.</li>
+</ul>
+<h2>Support</h2>
+<ul>
+<li>GitHub issues: https://github.com/ArteInfoRM/artcokiechoicespro/issues</li>
+<li>Website: https://www.tecnoacquisti.com/</li>
+</ul>
+<h2>License</h2>
+<p>See the included <code>LICENSE</code> file.</p>
+
+</main>
+</body>
+</html>

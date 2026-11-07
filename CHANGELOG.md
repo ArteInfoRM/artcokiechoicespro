@@ -3,6 +3,13 @@ All notable changes to this project are documented below.
 
 ---
 
+## [1.6.5] - 2026-11-07
+### Fixed
+- Place the cookie policy link on its own row and stack consent buttons at full width on mobile screens. Keep long banners scrollable within the viewport for top, bottom and center positions.
+
+### Packaging
+- Include generated HTML documentation and protect templates and runtime XML files through the module-root Apache rules. Exclude the development marker and internal integration notes from the installable archive.
+
 ## [1.6.4] - 2026-06-21
 ### Added
 - Added a configurable consent version to request consent again when purposes, providers, or policy terms change.

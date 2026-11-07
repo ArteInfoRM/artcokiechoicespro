@@ -28,3 +28,5 @@
 /Makefile export-ignore
 config*.xml export-ignore
 /dist/ export-ignore
+/.keep export-ignore
+/documentation/DEVELOPMENT-INTEGRATION.md export-ignore
