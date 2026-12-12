@@ -176,6 +176,7 @@ APACHE;
         }
         $key = $this->faceKey($family, $style, $weight, $stretch, $range);
         $this->reused = false;
+        $name = '';
         if (isset($this->themeFaces[$key])) {
             $path = $this->themeFaces[$key];
             $name = basename($path);
