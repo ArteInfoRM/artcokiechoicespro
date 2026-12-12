@@ -194,3 +194,5 @@ $_MODULE['<{artcokiechoicespro}prestashop>consent-export_3d0238bf1643e39636b1f50
 $_MODULE['<{artcokiechoicespro}prestashop>consent-export_a50239593db1c9df6d42238d7c9cc1b1'] = 'Rifiuta tutti';
 $_MODULE['<{artcokiechoicespro}prestashop>consent-export_48370f4569986eaa67d94a3f6e013b49'] = 'Accetta la selezione';
 $_MODULE['<{artcokiechoicespro}prestashop>artcokiechoicespro_c224d64daec30a7469fcadeeb7a40658'] = 'Controlla il testo del banner e le etichette dei pulsanti in tutte le lingue.';
+$_MODULE['<{artcokiechoicespro}prestashop>artcokiechoicespro_7e0d41b75ae1247cd05566a5e8f76169'] = 'Tec Theme gestisce i font locali di questo negozio. La cache locale riutilizza le varianti corrispondenti. Se necessario, mantieni il blocco preventivo per gli altri font esterni.';
+$_MODULE['<{artcokiechoicespro}prestashop>artcokiechoicespro_76407d64ee4f3419841c3780ba10b9b7'] = 'Tec Theme è attivo, ma per questo negozio non sono disponibili font locali utilizzabili. Restano valide le impostazioni di Cookiechoices.';

@@ -194,3 +194,5 @@ $_MODULE['<{artcokiechoicespro}prestashop>consent-export_3d0238bf1643e39636b1f50
 $_MODULE['<{artcokiechoicespro}prestashop>consent-export_a50239593db1c9df6d42238d7c9cc1b1'] = 'Odrzuć wszystko';
 $_MODULE['<{artcokiechoicespro}prestashop>consent-export_48370f4569986eaa67d94a3f6e013b49'] = 'Akceptuj wybrane';
 $_MODULE['<{artcokiechoicespro}prestashop>artcokiechoicespro_c224d64daec30a7469fcadeeb7a40658'] = 'Sprawdź tekst banera i etykiety przycisków we wszystkich językach.';
+$_MODULE['<{artcokiechoicespro}prestashop>artcokiechoicespro_7e0d41b75ae1247cd05566a5e8f76169'] = 'Tec Theme udostępnia lokalne czcionki dla tego sklepu. Lokalna pamięć podręczna ponownie wykorzystuje pasujące warianty. W razie potrzeby blokuj pozostałe czcionki zewnętrzne do momentu uzyskania zgody.';
+$_MODULE['<{artcokiechoicespro}prestashop>artcokiechoicespro_76407d64ee4f3419841c3780ba10b9b7'] = 'Moduł Tec Theme jest aktywny, ale nie znaleziono lokalnych czcionek dostępnych dla tego sklepu. Nadal obowiązują ustawienia Cookiechoices.';

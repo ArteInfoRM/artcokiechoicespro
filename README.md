@@ -24,6 +24,8 @@ Under **Preventive blocking**, select a policy for Google Fonts, Google Material
 - **Wait for external font consent** defers matching stylesheet links, preloads, connection hints and inline CSS references until the visitor grants **External fonts**. This optional category is independent of external media and Google Consent Mode. Check fallback fonts and icon-only controls before enabling it. Withdrawal removes the managed links and disables the managed inline references. Previously downloaded files may remain in the browser cache.
 - **Local cache** is available for Google Fonts. In a single shop context, paste the exact HTTPS Google Fonts stylesheet URLs used by your theme, one per line (up to eight). For example, use `https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap`. Include all families and weights. Save to fetch the stylesheets, WOFF2 files and licenses on the server. Saving again refreshes the cache. If a download or validation fails the new bundle is not activated. Missing variants fall back to the theme font stack. Matching remote Google Fonts links stay disabled even after consent.
 
+**Tec Theme integration (PrestaShop 8.x / 9.x).** Preventive blocking shows whether the active Tec Theme module has local fonts for the selected shop. Save the Google Fonts URLs again after updating the theme bundle. Cookiechoices fetches the stylesheet and licenses, reuses verified matching WOFF2 files and adds only missing variants when the page loads the matching theme stylesheet. Matching includes family, weight, style, stretch and Unicode range. A complete fallback is kept for pages without that stylesheet and when Tec Theme is disabled. Other providers retain their own consent settings.
+
 The independent cache implementation in `classes/LocalGoogleFonts.php` is adapted from Tec Theme under AFL-3.0. It requires PHP cURL, OpenSSL, outbound HTTPS to fonts.googleapis.com, fonts.gstatic.com and raw.githubusercontent.com, and write access to `img/artcokiechoicespro/fonts/`. Bundles are versioned by shop and content. Keep license files with each bundle. Old bundles remain available to cached pages.
 
 Use separate links for Material Icons and text fonts. Review mixed stylesheets, third-party JavaScript kits, HTTP Link headers, CSS files loaded separately and scripts that insert resources before the banner runs. The module cannot inspect every nested request. After upgrade, clear page and asset caches and check actual requests in a fresh browser session before and after consent and withdrawal.
@@ -260,6 +262,8 @@ defaults in the header, and Google requires those defaults to run before any tag
 reads consent state.
 
 ## Release Notes
+
+Version `1.7.1` adds Tec Theme font reuse and fixes saving disabled switches and restoring the video player after consent.
 
 Version `1.7.0` adds independent consent for embedded media and external fonts,
 local Google Fonts caching, configurable GA4 and Matomo tracking, and selective

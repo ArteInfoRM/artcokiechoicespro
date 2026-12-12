@@ -194,3 +194,5 @@ $_MODULE['<{artcokiechoicespro}prestashop>consent-export_3d0238bf1643e39636b1f50
 $_MODULE['<{artcokiechoicespro}prestashop>consent-export_a50239593db1c9df6d42238d7c9cc1b1'] = 'Tout refuser';
 $_MODULE['<{artcokiechoicespro}prestashop>consent-export_48370f4569986eaa67d94a3f6e013b49'] = 'Accepter la sélection';
 $_MODULE['<{artcokiechoicespro}prestashop>artcokiechoicespro_c224d64daec30a7469fcadeeb7a40658'] = 'Vérifiez le texte de la bannière et les libellés des boutons dans chaque langue.';
+$_MODULE['<{artcokiechoicespro}prestashop>artcokiechoicespro_7e0d41b75ae1247cd05566a5e8f76169'] = 'Tec Theme fournit les polices locales de cette boutique. Le cache local réutilise les variantes correspondantes. Si nécessaire, maintenez le blocage des autres polices externes avant consentement.';
+$_MODULE['<{artcokiechoicespro}prestashop>artcokiechoicespro_76407d64ee4f3419841c3780ba10b9b7'] = 'Tec Theme est actif, mais aucune police locale utilisable pour cette boutique n’a été trouvée. Les réglages de Cookiechoices restent applicables.';

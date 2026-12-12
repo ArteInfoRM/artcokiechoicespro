@@ -111,6 +111,9 @@
         if (node.accPanel) node.accPanel.remove();
         node.accPanel = null;
         node.classList.remove('acc-media-hidden');
+        if (fast && !play && !node.querySelector('iframe') && window.artFastYoutube) {
+          window.artFastYoutube.prepare(node);
+        }
         if (!fast && name && node.hasAttribute('data-acc-src')) {
           node.removeAttribute('data-acc-src');
           nativeSet.call(node, 'src', value);

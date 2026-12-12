@@ -7,7 +7,7 @@
  *  @author    Arte e Informatica <shop@tecnoacquisti.com>
  *  @copyright 2009-2026 Arte e Informatica
  *  @license   One Paid Licence By WebSite Using This Module. No Rent. No Sell. No Share.
- *  @version   1.7.0
+ *  @version   1.7.1
  */
 use Tecnoacquisti\CookieChoices\LocalGoogleFonts;
 
@@ -21,7 +21,7 @@ class ArtCokiechoicespro extends Module
     {
         $this->name = 'artcokiechoicespro';
         $this->tab = 'front_office_features';
-        $this->version = '1.7.0';
+        $this->version = '1.7.1';
         $this->author = 'Tecnoacquisti.com';
         $this->need_instance = 0;
 
@@ -160,6 +160,38 @@ class ArtCokiechoicespro extends Module
         return $modes;
     }
 
+    private function themeFontPath()
+    {
+        $shop = $this->context->shop;
+        if (version_compare(_PS_VERSION_, '8.0.0', '<') || !$shop || !(int) $shop->id
+            || (Shop::isFeatureActive() && Shop::getContext() !== Shop::CONTEXT_SHOP)) {
+            return false;
+        }
+        $module = Module::getInstanceByName('tec_theme');
+        if (!$module || !$module->active) {
+            return false;
+        }
+        $id = (int) $shop->id;
+        $bundle = (string) Configuration::get('TECTHEME_LOCAL_FONT_BUNDLE', null, (int) $shop->id_shop_group, $id);
+        if (!preg_match('/^' . $id . ':[a-f0-9]{64}:([a-f0-9]{64})$/D', $bundle, $match)
+            || !Validate::isThemeName($shop->theme_name)
+            || !is_file(_PS_ALL_THEMES_DIR_ . $shop->theme_name . '/templates/_partials/tec-local-fonts.tpl')) {
+            return '';
+        }
+
+        return 'tec_theme/fonts/' . $id . '/' . $match[1];
+    }
+
+    private function themeFontFaces($path)
+    {
+        if (!$path) {
+            return [];
+        }
+        require_once __DIR__ . '/classes/LocalGoogleFonts.php';
+
+        return (new LocalGoogleFonts())->readThemeFaces(_PS_IMG_DIR_ . $path);
+    }
+
     private function fontFields(&$fields, &$values)
     {
         $modes = $this->fontModes();
@@ -180,6 +212,15 @@ class ArtCokiechoicespro extends Module
                 'desc' => $key === 'GOOGLE' ? $this->l('Covers direct links and inline CSS. Check separate stylesheets and JavaScript kits independently. Leave disabled for fonts already hosted locally.') : '',
             ];
             if ($key === 'GOOGLE') {
+                $path = $this->themeFontPath();
+                if ($path !== false) {
+                    $fields[] = [
+                        'type' => 'free', 'name' => 'acc_theme_notice',
+                    ];
+                    $values['acc_theme_notice'] = $this->themeFontFaces($path)
+                        ? $this->l('Tec Theme provides local fonts for this shop. Local cache reuses matching variants. Keep consent blocking enabled for other external fonts if needed.')
+                        : $this->l('Tec Theme is active but no usable local fonts were found for this shop. Cookiechoices settings still apply.');
+                }
                 $values['ACC_FONT_URLS'] = (string) Configuration::get('ACC_FONT_URLS');
                 $fields[] = [
                     'type' => 'textarea', 'name' => 'ACC_FONT_URLS', 'rows' => 4,
@@ -229,7 +270,11 @@ class ArtCokiechoicespro extends Module
             }
             try {
                 $cache = new LocalGoogleFonts();
-                $values['ACC_FONT_BUNDLE'] = $cache->synchronize($selection, _PS_IMG_DIR_ . $this->fontDirectory());
+                $values['ACC_FONT_BUNDLE'] = $cache->synchronize(
+                    $selection,
+                    _PS_IMG_DIR_ . $this->fontDirectory(),
+                    $this->themeFontFaces($this->themeFontPath())
+                );
             } catch (Exception $error) {
                 return false;
             }
@@ -364,8 +409,8 @@ class ArtCokiechoicespro extends Module
             $fields[] = [
                 'type' => 'switch', 'name' => $name, 'label' => $label, 'is_bool' => true,
                 'values' => [
-                    ['id' => $name . '_on', 'value' => true, 'label' => $this->l('Enabled')],
-                    ['id' => $name . '_off', 'value' => false, 'label' => $this->l('Disabled')],
+                    ['id' => $name . '_on', 'value' => 1, 'label' => $this->l('Enabled')],
+                    ['id' => $name . '_off', 'value' => 0, 'label' => $this->l('Disabled')],
                 ],
             ];
             $values[$name] = (int) $this->mediaEnabled($key);
@@ -415,10 +460,16 @@ class ArtCokiechoicespro extends Module
         if (!$fonts && (!$rules || stripos($params['html'], '<iframe') === false)) {
             return;
         }
+        $theme = isset($fonts['GOOGLE']) && $fonts['GOOGLE'] === 'local' ? $this->themeFontPath() : false;
+        $themeLoaded = false;
         // Keep script literals, comments and quoted attribute values intact.
         $tag = '(?:"[^"]*"|\'[^\']*\'|[^"\'<>]++)*';
         $pattern = '~<!--.*?-->|<(script|style|textarea|title)\b' . $tag . '>.*?</\1\s*>|<[a-z]' . $tag . '>~is';
-        $result = preg_replace_callback($pattern, function ($match) use ($rules, $fonts) {
+        $result = preg_replace_callback($pattern, function ($match) use ($rules, $fonts, $theme, &$themeLoaded) {
+            if ($theme && preg_match('~^<link\b[^>]*\shref=["\'][^"\']*/img/' . $theme . '/fonts\.css["\']~i', $match[0])
+                && preg_match('~\srel=["\']stylesheet["\']~i', $match[0])) {
+                $themeLoaded = true;
+            }
             if ($fonts && !empty($match[0]) && preg_match('~^<(?:link|style)\b~i', $match[0])) {
                 $filtered = $this->protectFontTag($match[0], $fonts);
 
@@ -449,6 +500,15 @@ class ArtCokiechoicespro extends Module
             return is_string($frame) ? $frame : $match[0];
         }, $params['html']);
         if (is_string($result)) {
+            if ($themeLoaded) {
+                $url = $this->localFontUrl();
+                $faces = $this->themeFontFaces($theme);
+                $file = hash('sha256', implode('|', $faces)) . '.css';
+                $relative = $this->fontDirectory() . '/' . Configuration::get('ACC_FONT_BUNDLE') . '/' . $file;
+                if ($url && $faces && is_file(_PS_IMG_DIR_ . $relative)) {
+                    $result = str_replace($url, __PS_BASE_URI__ . 'img/' . $relative, $result);
+                }
+            }
             $params['html'] = $result;
         }
     }

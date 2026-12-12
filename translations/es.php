@@ -194,3 +194,5 @@ $_MODULE['<{artcokiechoicespro}prestashop>consent-export_3d0238bf1643e39636b1f50
 $_MODULE['<{artcokiechoicespro}prestashop>consent-export_a50239593db1c9df6d42238d7c9cc1b1'] = 'Rechazar todo';
 $_MODULE['<{artcokiechoicespro}prestashop>consent-export_48370f4569986eaa67d94a3f6e013b49'] = 'Aceptar selección';
 $_MODULE['<{artcokiechoicespro}prestashop>artcokiechoicespro_c224d64daec30a7469fcadeeb7a40658'] = 'Comprueba el texto del banner y las etiquetas de los botones en cada idioma.';
+$_MODULE['<{artcokiechoicespro}prestashop>artcokiechoicespro_7e0d41b75ae1247cd05566a5e8f76169'] = 'Tec Theme proporciona fuentes locales para esta tienda. La caché local reutiliza las variantes coincidentes. Si es necesario, mantén el bloqueo de otras fuentes externas hasta obtener el consentimiento.';
+$_MODULE['<{artcokiechoicespro}prestashop>artcokiechoicespro_76407d64ee4f3419841c3780ba10b9b7'] = 'Tec Theme está activo, pero no se encontraron fuentes locales utilizables para esta tienda. Se siguen aplicando los ajustes de Cookiechoices.';

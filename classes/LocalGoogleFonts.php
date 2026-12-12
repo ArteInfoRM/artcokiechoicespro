@@ -23,14 +23,42 @@ final class LocalGoogleFonts
     private $requests;
     private $deadline;
 
+    private $reused = false;
+    private $themeFaces = [];
+
+    public function readThemeFaces($directory)
+    {
+        $path = $directory . '/fonts.css';
+        if (!is_readable($path) || filesize($path) > 2097152) {
+            return [];
+        }
+        $css = \Tools::file_get_contents($path);
+        preg_match_all("~@font-face\\{font-family:'([^']+)';font-style:([a-z]+);font-weight:([0-9 ]+);font-display:[a-z]+;src:url\\(([a-f0-9]{64}\\.woff2)\\) format\\('woff2'\\);(?:font-stretch:([^;]+);)?(?:unicode-range:([^;]+);)?\\}~", $css, $matches, PREG_SET_ORDER);
+        $faces = [];
+        foreach ($matches as $match) {
+            $file = $directory . '/' . $match[4];
+            if (is_readable($file) && is_file($file) && filesize($file) >= 48) {
+                $faces[$this->faceKey($match[1], $match[2], $match[3], isset($match[5]) ? $match[5] : '', isset($match[6]) ? $match[6] : '')] = $file;
+            }
+        }
+
+        return $faces;
+    }
+
+    private function faceKey($family, $style, $weight, $stretch, $range)
+    {
+        return strtolower(implode('|', [$family, $style, $weight, $stretch, str_replace(' ', '', $range)]));
+    }
+
     public static function stylesheetPattern()
     {
         return '~^https://fonts\.googleapis\.com/css2?\?[A-Za-z0-9%+,:;@._=&/\~-]{1,2048}$~D';
     }
 
     /** Publish an immutable bundle only after every face, font and license has been verified. */
-    public function synchronize(array $selection, $shopDirectory)
+    public function synchronize(array $selection, $shopDirectory, array $themeFaces = [])
     {
+        $this->themeFaces = $themeFaces;
         $urls = [];
         foreach ($selection as $role) {
             if ($role['type'] !== 'google') {
@@ -58,6 +86,7 @@ final class LocalGoogleFonts
             $this->requests = 0;
             $this->deadline = time() + 75;
             $faces = [];
+            $extra = [];
             $files = [];
             $families = [];
             foreach (array_keys($urls) as $url) {
@@ -69,6 +98,9 @@ final class LocalGoogleFonts
                 foreach ($matches[1] as $block) {
                     $face = $this->localFace($block, $stage, $files, $families);
                     $faces[$face] = true;
+                    if (!$this->reused) {
+                        $extra[$face] = true;
+                    }
                 }
             }
             $licenses = [];
@@ -77,8 +109,13 @@ final class LocalGoogleFonts
             }
             $css = implode("\n", array_keys($faces)) . "\n";
             $this->write($stage . '/fonts.css', $css);
+            $suffix = '';
+            if (count($extra) < count($faces)) {
+                $suffix = hash('sha256', implode('|', $themeFaces));
+                $this->write($stage . '/' . $suffix . '.css', implode("\n", array_keys($extra)));
+            }
             $accessRules = <<<'APACHE'
-<FilesMatch "^(?:fonts\.css|[0-9a-f]{64}\.woff2)$">
+<FilesMatch "^(?:fonts\.css|[0-9a-f]{64}\.(?:woff2|css))$">
     <IfModule mod_authz_core.c>
         Require all granted
     </IfModule>
@@ -89,7 +126,7 @@ final class LocalGoogleFonts
 </FilesMatch>
 APACHE;
             $this->write($stage . '/.htaccess', $accessRules . "\n");
-            $version = hash('sha256', $css . implode('', $licenses) . $accessRules);
+            $version = hash('sha256', $css . $suffix . implode('', $licenses) . $accessRules);
             $destination = $shopDirectory . '/' . $version;
             if (!is_dir($destination) && !rename($stage, $destination) && !is_dir($destination)) {
                 throw new \RuntimeException('storage');
@@ -137,7 +174,19 @@ APACHE;
             || !preg_match(self::$fontSource, isset($properties['src']) ? $properties['src'] : '', $source)) {
             throw new \RuntimeException('format');
         }
-        if (!isset($files[$source[1]])) {
+        $key = $this->faceKey($family, $style, $weight, $stretch, $range);
+        $this->reused = false;
+        if (isset($this->themeFaces[$key])) {
+            $path = $this->themeFaces[$key];
+            $name = basename($path);
+            if (hash_file('sha256', $path) . '.woff2' === $name) {
+                $this->reused = true;
+                if (!is_file($stage . '/' . $name) && !copy($path, $stage . '/' . $name)) {
+                    throw new \RuntimeException('storage');
+                }
+            }
+        }
+        if (!$this->reused && !isset($files[$source[1]])) {
             $font = $this->download($source[1], 4194304);
             if (strlen($font) < 48 || substr($font, 0, 4) !== 'wOF2'
                 || unpack('Nsize', substr($font, 8, 4))['size'] !== strlen($font)) {
@@ -149,7 +198,7 @@ APACHE;
         $families[$family] = true;
 
         return "@font-face{font-family:'" . $family . "';font-style:" . $style . ';font-weight:' . $weight
-            . ';font-display:' . $display . ';src:url(' . $files[$source[1]] . ") format('woff2');"
+            . ';font-display:' . $display . ';src:url(' . ($this->reused ? $name : $files[$source[1]]) . ") format('woff2');"
             . ($stretch === '' ? '' : 'font-stretch:' . $stretch . ';')
             . ($range === '' ? '' : 'unicode-range:' . $range . ';') . '}';
     }

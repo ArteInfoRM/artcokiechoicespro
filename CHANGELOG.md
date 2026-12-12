@@ -3,6 +3,12 @@ All notable changes to this project are documented below.
 
 ---
 
+## [1.7.1] - 2026-12-12
+
+- Show Tec Theme font availability per shop and reuse matching local variants with a complete fallback.
+- Restore the ArtFastYouTube play button after media consent without a page reload.
+- Fix saving Preventive blocking settings when one or more switches are off.
+
 ## [1.7.0] - 2026-12-12
 
 - Align seven translation catalogs, localize export actions and provide Polish banner defaults. Preserve existing shop texts.
