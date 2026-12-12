@@ -42,12 +42,13 @@
 
 <!-- Tab panes -->
 <div class="tab-content">
-  {* HelperForm returns trusted Back Office HTML generated from server-side field definitions. *}
   <div class="tab-pane {$active_1|escape:'htmlall':'UTF-8'}" id="template_1">
+    {* HelperForm escapes multilingual inputs. Status messages use fixed translations. *}
     {$basic_setting nofilter}
   </div>
 
   <div class="tab-pane {$active_2|escape:'htmlall':'UTF-8'}" id="template_2">
+    {* HelperForm escapes tracking and design fields. Status messages use fixed translations. *}
     {$advanced_setting nofilter}
   </div>
 
@@ -57,6 +58,7 @@
   </div>
 
   <div class="tab-pane {$active_3|escape:'htmlall':'UTF-8'}" id="template_3">
+    {* HelperForm renders fixed retention options and a boolean switch with translated feedback. *}
     {$consent_log_setting nofilter}
     {include file='module:artcokiechoicespro/views/templates/admin/consent-export.tpl'}
   </div>

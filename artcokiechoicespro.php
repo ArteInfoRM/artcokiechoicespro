@@ -9,6 +9,8 @@
  *  @license   One Paid Licence By WebSite Using This Module. No Rent. No Sell. No Share.
  *  @version   1.7.0
  */
+use Tecnoacquisti\CookieChoices\LocalGoogleFonts;
+
 if (!defined('_PS_VERSION_')) {
     exit;
 }
@@ -210,7 +212,7 @@ class ArtCokiechoicespro extends Module
             if ($url === '') {
                 continue;
             }
-            if (!preg_match(\Tecnoacquisti\CookieChoices\LocalGoogleFonts::CSS_URL, $url)
+            if (!preg_match(LocalGoogleFonts::stylesheetPattern(), $url)
                 || !preg_match('~[?&]family=[A-Za-z0-9]~', $url) || preg_match('~[?&]text=~i', $url)) {
                 return false;
             }
@@ -226,7 +228,7 @@ class ArtCokiechoicespro extends Module
                 return false;
             }
             try {
-                $cache = new \Tecnoacquisti\CookieChoices\LocalGoogleFonts();
+                $cache = new LocalGoogleFonts();
                 $values['ACC_FONT_BUNDLE'] = $cache->synchronize($selection, _PS_IMG_DIR_ . $this->fontDirectory());
             } catch (Exception $error) {
                 return false;

@@ -16,13 +16,17 @@ if (!defined('_PS_VERSION_')) {
 
 final class LocalGoogleFonts
 {
-    const CSS_URL = '~^https://fonts\.googleapis\.com/css2?\?[A-Za-z0-9%+,:;@._=&/\~-]{1,2048}$~D';
-    const FONT_SRC = "~^url\\((https://fonts\\.gstatic\\.com/(?:s/[A-Za-z0-9/_-]+\\.woff2|l/font\\?kit=[A-Za-z0-9_-]{1,2048}(?:&[a-z]+=[A-Za-z0-9_-]{1,128})*))\\) format\\(['\"]woff2['\"]\\)$~D";
-    const FAMILY = '~^[A-Za-z0-9][ A-Za-z0-9._-]{0,99}$~D';
+    private static $fontSource = "~^url\\((https://fonts\\.gstatic\\.com/(?:s/[A-Za-z0-9/_-]+\\.woff2|l/font\\?kit=[A-Za-z0-9_-]{1,2048}(?:&[a-z]+=[A-Za-z0-9_-]{1,128})*))\\) format\\(['\"]woff2['\"]\\)$~D";
+    private static $familyPattern = '~^[A-Za-z0-9][ A-Za-z0-9._-]{0,99}$~D';
 
     private $bytes;
     private $requests;
     private $deadline;
+
+    public static function stylesheetPattern()
+    {
+        return '~^https://fonts\.googleapis\.com/css2?\?[A-Za-z0-9%+,:;@._=&/\~-]{1,2048}$~D';
+    }
 
     /** Publish an immutable bundle only after every face, font and license has been verified. */
     public function synchronize(array $selection, $shopDirectory)
@@ -33,7 +37,7 @@ final class LocalGoogleFonts
                 continue;
             }
             $url = trim($role['url']);
-            if (!preg_match(self::CSS_URL, $url)) {
+            if (!preg_match(self::stylesheetPattern(), $url)) {
                 throw new \RuntimeException('selection');
             }
             $urls[$url] = true;
@@ -124,13 +128,13 @@ APACHE;
         $range = isset($properties['unicode-range']) ? $properties['unicode-range'] : '';
         $display = isset($properties['font-display']) ? $properties['font-display'] : 'swap';
         $stretch = isset($properties['font-stretch']) ? $properties['font-stretch'] : '';
-        if (!preg_match(self::FAMILY, $family)
+        if (!preg_match(self::$familyPattern, $family)
             || !in_array($display, ['auto', 'block', 'swap', 'fallback', 'optional'], true)
             || !in_array($style, ['normal', 'italic', 'oblique'], true)
             || !preg_match('~^(?:[1-9][0-9]{0,2}|1000)(?: (?:[1-9][0-9]{0,2}|1000))?$~D', $weight)
             || ($stretch !== '' && !preg_match('~^[0-9]{1,3}(?:\.[0-9]+)?%(?: [0-9]{1,3}(?:\.[0-9]+)?%)?$~D', $stretch))
             || ($range !== '' && !preg_match('~^U\+[A-F0-9?-]{1,13}(?:,\s*U\+[A-F0-9?-]{1,13})*$~iD', $range))
-            || !preg_match(self::FONT_SRC, isset($properties['src']) ? $properties['src'] : '', $source)) {
+            || !preg_match(self::$fontSource, isset($properties['src']) ? $properties['src'] : '', $source)) {
             throw new \RuntimeException('format');
         }
         if (!isset($files[$source[1]])) {
