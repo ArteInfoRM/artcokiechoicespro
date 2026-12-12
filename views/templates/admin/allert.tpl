@@ -13,6 +13,6 @@
 <div class="panel">
     <h3><i class="icon icon-tags"></i> {l s='PrestaShop Banner Cookiechoices (Eu Cookie Law) GDPR' mod='artcokiechoicespro'}</h3>
 <div class="alert alert-info">
-    {l s='This module is designed to assist users in the process of adapting to European regulations. The simple installation does not in any case guarantee the compliance of the sites with the new obligations imposed by the GDRP and regulations.'  mod='artcokiechoicespro'}
+    {l s='This module is designed to assist users in the process of adapting to European regulations. The simple installation does not in any case guarantee the compliance of the sites with the new obligations imposed by the GDPR and regulations.'  mod='artcokiechoicespro'}
 </div>
 </div>

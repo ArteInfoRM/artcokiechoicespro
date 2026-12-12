@@ -4,7 +4,7 @@ This document summarizes the technical information needed to maintain, extend, i
 
 ## Module Scope
 
-Art Cookie Choices Pro provides a front-office cookie banner with consent actions, a consent reset link, optional granular cookie preferences, and optional Google Consent Mode v2 / Microsoft UET Consent Mode integration.
+Art Cookie Choices Pro provides a front-office cookie banner with consent actions, a direct withdrawal link, optional granular cookie preferences, and optional Google Consent Mode v2 / Microsoft UET Consent Mode integration.
 
 The module is intentionally lightweight:
 
@@ -35,8 +35,8 @@ Keep the module compatible with all supported versions. Do not introduce PS9-onl
 | `views/templates/hook/artcookiesheader.tpl` | Dynamic front-office CSS based on module configuration |
 | `views/css/artcookiechoicespro.css` | Base banner and preferences panel CSS |
 | `views/js/cookiechoices-consentmode.js` | Banner behavior, preference storage, Consent Mode updates |
-| `controllers/front/disallow.php` | Consent reset controller |
-| `views/templates/front/disallow*.tpl` | Consent reset front-office templates |
+| `controllers/front/disallow.php` | Consent withdrawal controller |
+| `views/templates/front/disallow*.tpl` | Consent withdrawal front-office templates |
 | `upgrade/install-*.php` | Upgrade scripts for installed module versions |
 | `README.md` | Public module overview |
 | `CHANGELOG.md` | Release history |
@@ -119,7 +119,7 @@ The granular cookie stores a JSON object keyed by category, for example:
 }
 ```
 
-Both cookies are written for one year and use `path=/`.
+The two cookies and `displayCookieConsentVersion` use a six-month lifetime and `path=/`.
 
 ## Consent Categories
 
@@ -147,7 +147,7 @@ Category mapping:
 | `necessary` | `security_storage` |
 | `functional` | `functionality_storage`, `personalization_storage` |
 | `analytics` | `analytics_storage` |
-| `performance` | `analytics_storage` |
+| `performance` | none |
 | `marketing` | `ad_storage`, `ad_user_data`, `ad_personalization` |
 | `other` | none |
 
@@ -155,10 +155,14 @@ Default behavior:
 
 - `security_storage` remains `granted`.
 - Optional categories default to `denied` until accepted.
-- If either analytics or performance is accepted, `analytics_storage` becomes `granted`.
+- Only when analytics is accepted, `analytics_storage` becomes `granted`.
 - If marketing is accepted, advertising consent keys become `granted`.
 
-The JavaScript supports both direct `gtag()` calls and fallback `dataLayer.push()` events.
+The header includes `tracking.tpl` before independent tags. Advanced queues consent
+defaults immediately. Basic initializes the managed GA4 ID on Analytics consent.
+Free GA4 checks `usesBasicConsent()` before printing its loader and checks
+`window.artCookieTracking.canMeasure()` before events. Direct withdrawal records
+a refusal using the current consent version. See README.md for provider switches.
 
 ## Microsoft UET Consent Mode Mapping
 
@@ -338,3 +342,11 @@ Official support:
 - Website: https://www.tecnoacquisti.com
 - Help desk: https://help.tecnoacquisti.com
 - GitHub organization: https://github.com/ArteInfoRM
+
+## Matomo
+
+When Tec Matomo selects Art Cookie Choices Pro, the tracker subscribes to
+`window.artCookieTracking.subscribeMatomo(callback)`. The callback receives the
+mode, current Analytics grant and supplemental cleanup flag immediately and on
+grant changes. Delivery does not depend on Google Consent Mode. Configuration
+keys are `ARTCOKIECHOICESPRO_MATOMO_MODE` and `ARTCOKIECHOICESPRO_CLEAR_MATOMO`.

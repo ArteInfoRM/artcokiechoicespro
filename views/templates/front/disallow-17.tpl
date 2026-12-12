@@ -20,7 +20,7 @@
         {l s='Cookie preferences updated' mod='artcokiechoicespro'}
       </h1>
       <p>
-        {l s='Your cookie preferences have been reset. You will be redirected to the home page in a few seconds.' mod='artcokiechoicespro'}
+        {l s='Optional cookies have been refused. You will be redirected to the home page in a few seconds.' mod='artcokiechoicespro'}
       </p>
     {else}
       <h1 class="h1">

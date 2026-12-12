@@ -3,6 +3,19 @@ All notable changes to this project are documented below.
 
 ---
 
+## [1.7.0] - 2026-12-12
+
+- Align seven translation catalogs, localize export actions and provide Polish banner defaults. Preserve existing shop texts.
+- Preserve literal plus signs and percent sequences when saving translated banner text.
+- Move Google Consent Mode, GA4 measurement ID, Matomo mode and cookie cleanup controls to Advanced settings.
+- Add independent external font consent and per-provider controls for Google Fonts, Material Icons, Font Awesome CDN and Adobe Fonts. Support server-side Google Fonts caching with WOFF2 and license checks.
+- Add per-service iframe blocking, multilingual placeholders and independent external media consent.
+- Add independent Matomo modes and optional cookie cleanup for Tec Matomo 1.3.2.
+- Add opt-in Basic loading for standalone GA4 and Free GA4 1.1.2. Keep Advanced as the default.
+- Remove accessible tracking cookies by category and provider on refusal or withdrawal.
+- Separate Performance from Analytics consent, restore saved choices on reopening and discard edits on Cancel.
+- Record an explicit refusal on direct withdrawal and correct the documentation and translations.
+
 ## [1.6.5] - 2026-11-07
 ### Fixed
 - Place the cookie policy link on its own row and stack consent buttons at full width on mobile screens. Keep long banners scrollable within the viewport for top, bottom and center positions.

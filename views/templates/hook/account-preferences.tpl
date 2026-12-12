@@ -10,7 +10,7 @@
 *
 *}
 
-<a class="col-lg-4 col-md-6 col-sm-6 col-xs-12 artcookie-preferences-link" href="{$link|escape:'htmlall':'UTF-8'}" title="Update your Cookie preferences" rel="noopener noreferrer nofollow" data-artcookie-preferences="1">
+<a class="col-lg-4 col-md-6 col-sm-6 col-xs-12 artcookie-preferences-link" href="{$link|escape:'htmlall':'UTF-8'}" rel="noopener noreferrer nofollow" data-artcookie-preferences="1">
   <span class="link-item">
     <i class="material-icons">tune</i>
     {l s='Update your Cookie preferences' mod='artcokiechoicespro'}

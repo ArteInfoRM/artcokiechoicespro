@@ -7,7 +7,7 @@
  *  @author    Arte e Informatica <shop@tecnoacquisti.com>
  *  @copyright 2009-2026 Arte e Informatica
  *  @license   One Paid Licence By WebSite Using This Module. No Rent. No Sell. No Share.
- *  @version   1.6.5
+ *  @version   1.7.0
  */
 if (!defined('_PS_VERSION_')) {
     exit;
@@ -19,7 +19,7 @@ class ArtCokiechoicespro extends Module
     {
         $this->name = 'artcokiechoicespro';
         $this->tab = 'front_office_features';
-        $this->version = '1.6.5';
+        $this->version = '1.7.0';
         $this->author = 'Tecnoacquisti.com';
         $this->need_instance = 0;
 
@@ -28,9 +28,630 @@ class ArtCokiechoicespro extends Module
         parent::__construct();
 
         $this->displayName = $this->l('PrestaShop Banner Cookiechoices (Eu Cookie Law) GDPR');
-        $this->description = $this->l('Free Cookie Tool: simple PrestaShop module that displays the EU Cookie Law banner based on Google\'s Cookiechoices.org. Updated to new 2022 rules.');
+        $this->description = $this->l('Manage cookie preferences, tracking consent and preventive blocking of embedded content and external fonts.');
 
         $this->ps_versions_compliancy = ['min' => '1.7.0.0', 'max' => _PS_VERSION_];
+    }
+
+    private function mediaServices()
+    {
+        return [
+            'YOUTUBE' => 'YouTube',
+            'VIMEO' => 'Vimeo',
+            'MAPS' => 'Google Maps',
+            'FACEBOOK' => 'Facebook',
+            'INSTAGRAM' => 'Instagram',
+            'TIKTOK' => 'TikTok',
+            'SPOTIFY' => 'Spotify',
+            'CUSTOM' => $this->l('Custom domains'),
+        ];
+    }
+
+    private function mediaLabels()
+    {
+        return [
+            'TITLE' => $this->l('Placeholder title'),
+            'MESSAGE' => $this->l('Placeholder message'),
+            'ACCEPT' => $this->l('Consent button'),
+            'MANAGE' => $this->l('Preferences button'),
+        ];
+    }
+
+    private function mediaHosts($raw)
+    {
+        if (!is_string($raw) || strlen($raw) > 1024) {
+            return false;
+        }
+        if (trim($raw) === '') {
+            return [];
+        }
+        $hosts = array_map('trim', explode(',', strtolower($raw)));
+        foreach ($hosts as $host) {
+            if (strlen($host) > 253 || !preg_match('/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/D', $host)) {
+                return false;
+            }
+        }
+
+        return array_unique($hosts);
+    }
+
+    private function mediaEnabled($key)
+    {
+        $value = Configuration::get('ACC_BLOCK_' . $key);
+
+        return $value === false ? $key !== 'CUSTOM' : (bool) $value;
+    }
+
+    private function mediaRules()
+    {
+        $rules = [];
+        foreach ($this->mediaServices() as $key => $label) {
+            if (!$this->mediaEnabled($key)) {
+                continue;
+            }
+            if ($key === 'CUSTOM') {
+                foreach ($this->mediaHosts((string) Configuration::get('ACC_BLOCK_HOSTS')) ?: [] as $host) {
+                    $rules[$host] = $host;
+                }
+            } elseif ($key === 'MAPS') {
+                foreach (['com', 'it', 'fr', 'es', 'de', 'co.uk', 'pl', 'pt', 'nl', 'ro'] as $suffix) {
+                    $rules['maps.google.' . $suffix] = $label;
+                    $rules['google.' . $suffix . '/maps'] = $label;
+                    $rules['www.google.' . $suffix . '/maps'] = $label;
+                }
+            } else {
+                $domains = ['YOUTUBE' => ['youtube.com', 'youtube-nocookie.com', 'youtu.be'],
+                    'VIMEO' => ['vimeo.com'], 'FACEBOOK' => ['facebook.com'], 'INSTAGRAM' => ['instagram.com'],
+                    'TIKTOK' => ['tiktok.com'], 'SPOTIFY' => ['spotify.com']];
+                foreach ($domains[$key] as $domain) {
+                    $rules['*.' . $domain] = $label;
+                }
+            }
+        }
+
+        return $rules;
+    }
+
+    public function blocksYoutube()
+    {
+        return $this->mediaEnabled('YOUTUBE') && !$this->isSeoBotRequest();
+    }
+
+    private function mediaConfig()
+    {
+        $texts = [
+            'TITLE' => $this->l('External content from {service}'),
+            'MESSAGE' => $this->l('Allow external media to load this content. Providers may receive your IP address and use cookies.'),
+            'ACCEPT' => $this->l('Allow all external media'),
+            'MANAGE' => $this->l('Manage preferences'),
+        ];
+        foreach ($texts as $key => $default) {
+            $value = Configuration::get('ACC_BLOCK_' . $key, (int) $this->context->language->id);
+            if (is_string($value) && trim($value) !== '') {
+                $texts[$key] = $value;
+            }
+        }
+
+        return ['rules' => $this->mediaRules(), 'texts' => $texts];
+    }
+
+    private function fontProviders()
+    {
+        return [
+            'GOOGLE' => 'Google Fonts',
+            'MATERIAL' => 'Google Material Icons / Symbols',
+            'AWESOME' => 'Font Awesome CDN',
+            'ADOBE' => 'Adobe Fonts',
+        ];
+    }
+
+    private function fontModes()
+    {
+        $modes = [];
+        foreach ($this->fontProviders() as $key => $label) {
+            $mode = Configuration::get('ACC_FONT_' . $key);
+            if ($mode === 'block' || ($key === 'GOOGLE' && $mode === 'local')) {
+                $modes[$key] = $mode;
+            }
+        }
+
+        return $modes;
+    }
+
+    private function fontFields(&$fields, &$values)
+    {
+        $modes = $this->fontModes();
+        $options = [
+            ['id' => 'off', 'name' => $this->l('Disabled')],
+            ['id' => 'block', 'name' => $this->l('Wait for external font consent')],
+        ];
+        foreach ($this->fontProviders() as $key => $label) {
+            $choices = $options;
+            if ($key === 'GOOGLE') {
+                $choices[] = ['id' => 'local', 'name' => $this->l('Local cache')];
+            }
+            $name = 'ACC_FONT_' . $key;
+            $values[$name] = isset($modes[$key]) ? $modes[$key] : 'off';
+            $fields[] = [
+                'type' => 'select', 'name' => $name, 'label' => $label,
+                'options' => ['query' => $choices, 'id' => 'id', 'name' => 'name'],
+                'desc' => $key === 'GOOGLE' ? $this->l('Covers direct links and inline CSS. Check separate stylesheets and JavaScript kits independently. Leave disabled for fonts already hosted locally.') : '',
+            ];
+            if ($key === 'GOOGLE') {
+                $values['ACC_FONT_URLS'] = (string) Configuration::get('ACC_FONT_URLS');
+                $fields[] = [
+                    'type' => 'textarea', 'name' => 'ACC_FONT_URLS', 'rows' => 4,
+                    'label' => $this->l('Google Fonts stylesheets'),
+                    'desc' => $this->l('Local cache only. Enter up to eight HTTPS stylesheet URLs, one per line. Save to download fonts and licenses. Include every family and weight used by your theme.')
+                        . ' https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap',
+                ];
+            }
+        }
+    }
+
+    private function prepareFonts(&$values)
+    {
+        foreach ($this->fontProviders() as $key => $label) {
+            $name = 'ACC_FONT_' . $key;
+            $mode = Tools::getValue($name);
+            if (!in_array($mode, ['off', 'block'], true) && !($key === 'GOOGLE' && $mode === 'local')) {
+                return false;
+            }
+            $values[$name] = $mode;
+        }
+        $raw = Tools::getValue('ACC_FONT_URLS', '');
+        if (!is_string($raw) || strlen($raw) > 16000) {
+            return false;
+        }
+        require_once __DIR__ . '/classes/LocalGoogleFonts.php';
+        $selection = [];
+        foreach (explode("\n", $raw) as $line) {
+            $url = trim($line);
+            if ($url === '') {
+                continue;
+            }
+            if (!preg_match(\Tecnoacquisti\CookieChoices\LocalGoogleFonts::CSS_URL, $url)
+                || !preg_match('~[?&]family=[A-Za-z0-9]~', $url) || preg_match('~[?&]text=~i', $url)) {
+                return false;
+            }
+            $selection[$url] = ['type' => 'google', 'url' => $url];
+        }
+        if (count($selection) > 8) {
+            return false;
+        }
+        $values['ACC_FONT_URLS'] = implode("\n", array_keys($selection));
+        if ($values['ACC_FONT_GOOGLE'] === 'local') {
+            if (!$selection || Shop::getContext() !== Shop::CONTEXT_SHOP || !$this->getPermission('configure')
+                || !function_exists('openssl_random_pseudo_bytes')) {
+                return false;
+            }
+            try {
+                $cache = new \Tecnoacquisti\CookieChoices\LocalGoogleFonts();
+                $values['ACC_FONT_BUNDLE'] = $cache->synchronize($selection, _PS_IMG_DIR_ . $this->fontDirectory());
+            } catch (Exception $error) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private function fontDirectory()
+    {
+        return 'artcokiechoicespro/fonts/' . (int) $this->context->shop->id;
+    }
+
+    private function localFontUrl()
+    {
+        $version = (string) Configuration::get('ACC_FONT_BUNDLE');
+        if (Configuration::get('ACC_FONT_GOOGLE') !== 'local' || !preg_match('/^[a-f0-9]{64}$/D', $version)) {
+            return '';
+        }
+        $path = $this->fontDirectory() . '/' . $version . '/fonts.css';
+
+        return is_file(_PS_IMG_DIR_ . $path) ? __PS_BASE_URI__ . 'img/' . $path : '';
+    }
+
+    private function fontModeForUrl($url, $modes)
+    {
+        $url = str_replace(["\t", "\r", "\n", '\\'], ['', '', '', '/'], trim($url));
+        if (!preg_match('~^(?:https?:)?//~i', $url)) {
+            return '';
+        }
+        $host = strtolower(rtrim((string) parse_url($url, PHP_URL_HOST), '.'));
+        $path = (string) parse_url($url, PHP_URL_PATH);
+        if ($host === 'fonts.googleapis.com' || $host === 'fonts.gstatic.com') {
+            $key = preg_match('~material(?:[+ ]|%20)*(?:icons|symbols)~i', $url) ? 'MATERIAL' : 'GOOGLE';
+        } elseif (in_array($host, ['use.typekit.net', 'p.typekit.net', 'use.typekit.com'], true)) {
+            $key = 'ADOBE';
+        } elseif (in_array($host, ['use.fontawesome.com', 'kit.fontawesome.com', 'ka-f.fontawesome.com', 'kit-pro.fontawesome.com', 'maxcdn.bootstrapcdn.com', 'cdnjs.cloudflare.com', 'cdn.jsdelivr.net'], true)
+            && (substr($host, -16) === '.fontawesome.com' || preg_match('~font-?awesome|fortawesome~i', $path))) {
+            $key = 'AWESOME';
+        } else {
+            return '';
+        }
+
+        return isset($modes[$key]) ? $modes[$key] : '';
+    }
+
+    private function protectFontTag($tag, $modes)
+    {
+        if (preg_match('~^<style\b~i', $tag)) {
+            // Keep unrelated CSS active. Only replace external URL tokens.
+            return preg_replace_callback('~(/\*.*?\*/)|((?:@import\s+|url\(\s*)["\']?)((?:https?:)?//[^\s"\'()<>]+)~is', function ($token) use ($modes) {
+                if (empty($token[3])) {
+                    return $token[0];
+                }
+                $mode = $this->fontModeForUrl($token[3], $modes);
+                if (!$mode) {
+                    return $token[0];
+                }
+
+                return $token[2] . 'data:text/css,#acc-font-' . ($mode === 'local' ? 'local' : base64_encode($token[3]));
+            }, $tag);
+        }
+        if (!preg_match('~^<link\s~i', $tag)) {
+            return $tag;
+        }
+
+        return preg_replace_callback('~"[^"]*"|\'[^\']*\'|(\s)href\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)~i', function ($attr) use ($modes) {
+            if (empty($attr[2])) {
+                return $attr[0];
+            }
+            $url = html_entity_decode(trim($attr[2], '"\''), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $mode = $this->fontModeForUrl($url, $modes);
+            if (!$mode && preg_match('~^(?:https?:)?//fonts\.(?:googleapis|gstatic)\.com/?$~i', $url)
+                && (isset($modes['MATERIAL']) || isset($modes['GOOGLE']))) {
+                $mode = 'local';
+            }
+            if ($mode === 'local') {
+                return '';
+            }
+
+            return $mode === 'block' ? $attr[1] . 'data-acc-font=' . $attr[2] : $attr[0];
+        }, $tag);
+    }
+
+    private function saveMedia()
+    {
+        $values = [];
+        foreach ($this->mediaServices() as $key => $label) {
+            $name = 'ACC_BLOCK_' . $key;
+            $value = Tools::getValue($name);
+            if (!in_array($value, ['0', '1'], true)) {
+                return false;
+            }
+            $values[$name] = $value;
+        }
+        $hosts = $this->mediaHosts(Tools::getValue('ACC_BLOCK_HOSTS'));
+        if ($hosts === false || ($values['ACC_BLOCK_CUSTOM'] && !$hosts)) {
+            return false;
+        }
+        $values['ACC_BLOCK_HOSTS'] = implode(',', $hosts);
+        foreach ($this->mediaLabels() as $key => $label) {
+            foreach ($this->context->controller->getLanguages() as $language) {
+                $id = (int) $language['id_lang'];
+                $value = Tools::getValue('ACC_BLOCK_' . $key . '_' . $id, '');
+                if (!is_string($value) || Tools::strlen($value) > 240
+                    || preg_match('/[<>\x00-\x1f{}]/', str_replace('{service}', '', $value))) {
+                    return false;
+                }
+                $values['ACC_BLOCK_' . $key][$id] = trim($value);
+            }
+        }
+        if (!$this->prepareFonts($values)) {
+            return false;
+        }
+        foreach ($values as $name => $value) {
+            if (!Configuration::updateValue($name, $value)) {
+                return false;
+            }
+        }
+        $this->incrementConsentVersionIfEnabled();
+
+        return true;
+    }
+
+    private function renderMediaForm()
+    {
+        $fields = [];
+        $values = [];
+        $languages = $this->context->controller->getLanguages();
+        foreach ($this->mediaServices() as $key => $label) {
+            $name = 'ACC_BLOCK_' . $key;
+            $fields[] = [
+                'type' => 'switch', 'name' => $name, 'label' => $label, 'is_bool' => true,
+                'values' => [
+                    ['id' => $name . '_on', 'value' => true, 'label' => $this->l('Enabled')],
+                    ['id' => $name . '_off', 'value' => false, 'label' => $this->l('Disabled')],
+                ],
+            ];
+            $values[$name] = (int) $this->mediaEnabled($key);
+        }
+        $fields[] = [
+            'type' => 'text', 'name' => 'ACC_BLOCK_HOSTS', 'label' => $this->l('Custom domains'),
+            'maxlength' => 1024, 'desc' => $this->l('Exact iframe hosts separated by commas, e.g. player.example.com, media.example.org'),
+        ];
+        $values['ACC_BLOCK_HOSTS'] = Configuration::get('ACC_BLOCK_HOSTS');
+        foreach ($this->mediaLabels() as $key => $label) {
+            $name = 'ACC_BLOCK_' . $key;
+            $fields[] = [
+                'type' => 'text', 'name' => $name, 'label' => $label, 'lang' => true, 'maxlength' => 240,
+                'desc' => $this->l('Leave blank for the default text. Use {service} for the provider name.'),
+            ];
+            foreach ($languages as $language) {
+                $id = (int) $language['id_lang'];
+                $values[$name][$id] = Configuration::get($name, $id);
+            }
+        }
+        $this->fontFields($fields, $values);
+        $helper = new HelperForm();
+        $helper->module = $this;
+        $helper->table = 'acc_media';
+        $helper->show_toolbar = false;
+        $helper->default_form_language = $this->context->language->id;
+        $helper->submit_action = 'submitMedia';
+        $helper->currentIndex = $this->context->link->getAdminLink('AdminModules', false) . '&configure=' . $this->name;
+        $helper->token = Tools::getAdminTokenLite('AdminModules');
+        $helper->tpl_vars = ['fields_value' => $values, 'languages' => $languages, 'id_language' => $this->context->language->id];
+
+        return $helper->generateForm([['form' => [
+            'legend' => ['title' => $this->l('Preventive blocking')],
+            'description' => $this->l('Enabled services wait for external media consent. Disabled services can load immediately.'),
+            'input' => $fields, 'submit' => ['title' => $this->l('Save')],
+        ]]]);
+    }
+
+    public function hookActionOutputHTMLBefore($params)
+    {
+        if (empty($params['html'])
+            || $this->context->controller instanceof AdminController || $this->isSeoBotRequest()) {
+            return;
+        }
+        $rules = $this->mediaRules();
+        $fonts = $this->fontModes();
+        if (!$fonts && (!$rules || stripos($params['html'], '<iframe') === false)) {
+            return;
+        }
+        // Keep script literals, comments and quoted attribute values intact.
+        $tag = '(?:"[^"]*"|\'[^\']*\'|[^"\'<>]++)*';
+        $pattern = '~<!--.*?-->|<(script|style|textarea|title)\b' . $tag . '>.*?</\1\s*>|<[a-z]' . $tag . '>~is';
+        $result = preg_replace_callback($pattern, function ($match) use ($rules, $fonts) {
+            if ($fonts && !empty($match[0]) && preg_match('~^<(?:link|style)\b~i', $match[0])) {
+                $filtered = $this->protectFontTag($match[0], $fonts);
+
+                return is_string($filtered) ? $filtered : $match[0];
+            }
+            if (!preg_match('~^<iframe\s~i', $match[0])) {
+                return $match[0];
+            }
+
+            $frame = preg_replace_callback('~"[^"]*"|\'[^\']*\'|(\s)(src|data-src|data-lazy-src)\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)~i', function ($attr) use ($rules) {
+                if (empty($attr[2])) {
+                    return $attr[0];
+                }
+                $url = html_entity_decode(trim($attr[3], '"\''), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                $url = str_replace(["\t", "\r", "\n", '\\'], ['', '', '', '/'], trim($url));
+                $host = strtolower(rtrim((string) parse_url($url, PHP_URL_HOST), '.'));
+                $path = (string) parse_url($url, PHP_URL_PATH);
+                foreach ($rules as $rule => $service) {
+                    if ($rule === $host || ($rule === $host . '/maps' && preg_match('~^/maps(?:/|$)~', $path))
+                        || (substr($rule, 0, 2) === '*.' && substr('.' . $host, 1 - strlen($rule)) === substr($rule, 1))) {
+                        return $attr[1] . 'data-acc-src=' . $attr[3];
+                    }
+                }
+
+                return $attr[0];
+            }, $match[0]);
+
+            return is_string($frame) ? $frame : $match[0];
+        }, $params['html']);
+        if (is_string($result)) {
+            $params['html'] = $result;
+        }
+    }
+
+    private function trackingDefaults()
+    {
+        return [
+            'MODE' => 'advanced',
+            'GA4_ID' => '',
+            'CLEAR_GA' => '1',
+            'CLEAR_ADS' => '1',
+            'CLEAR_META' => '1',
+            'CLEAR_CLARITY' => '1',
+            'MATOMO_MODE' => 'advanced',
+            'CLEAR_MATOMO' => '1',
+        ];
+    }
+
+    public function installTrackingSettings()
+    {
+        foreach ($this->trackingDefaults() as $key => $default) {
+            $name = 'ARTCOKIECHOICESPRO_' . $key;
+            if (Configuration::get($name) === false && !Configuration::updateValue($name, $default)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private function trackingSettings()
+    {
+        $settings = $this->trackingDefaults();
+        foreach ($settings as $key => $default) {
+            $value = Configuration::get('ARTCOKIECHOICESPRO_' . $key);
+            if ($value !== false) {
+                $settings[$key] = (string) $value;
+            }
+        }
+
+        return $settings;
+    }
+
+    public function usesBasicConsent()
+    {
+        return $this->active && Configuration::get('ARTCOKIECHOICESPRO_MODE') === 'basic';
+    }
+
+    private function basicMeasurementId($manual)
+    {
+        if (Configuration::get('FREEGA4_ACTIVE')) {
+            $module = Module::getInstanceByName('freega4');
+            if ($module && $module->active) {
+                if (!method_exists($module, 'consentMeasurementId')) {
+                    return '';
+                }
+                $id = $module->consentMeasurementId();
+
+                return $manual === '' || $manual === $id ? $id : '';
+            }
+        }
+
+        return preg_match('/^G-[A-Z0-9]{4,32}$/D', $manual) ? $manual : '';
+    }
+
+    private function activeMatomo()
+    {
+        $module = Module::getInstanceByName('tec_matomo');
+
+        return $module && $module->active && method_exists($module, 'usesCookieChoices') ? $module : false;
+    }
+
+    private function saveTrackingSettings()
+    {
+        $values = $this->trackingSettings();
+        foreach ($values as $key => $current) {
+            $value = Tools::getValue('ARTCOKIECHOICESPRO_' . $key, $current);
+            if (!is_string($value)) {
+                return false;
+            }
+            if ($key === 'MODE') {
+                if (!in_array($value, ['advanced', 'basic'], true)) {
+                    return false;
+                }
+            } elseif ($key === 'MATOMO_MODE') {
+                if (!in_array($value, ['advanced', 'basic', 'cookieless'], true)) {
+                    return false;
+                }
+            } elseif ($key === 'GA4_ID') {
+                $value = strtoupper(trim($value));
+                if ($value !== '' && !preg_match('/^G-[A-Z0-9]{4,32}$/D', $value)) {
+                    return false;
+                }
+            } elseif (!in_array($value, ['0', '1'], true)) {
+                return false;
+            }
+            $values[$key] = $value;
+        }
+
+        if ($values['MODE'] === 'basic' && (
+            (int) Configuration::get('ARTCOKIECHOICESPRO_CONSENTMODE') !== 1
+            || $this->getCookieCategoryActiveValue('analytics') !== 1
+            || $this->basicMeasurementId($values['GA4_ID']) === ''
+        )) {
+            return false;
+        }
+
+        foreach ($values as $key => $value) {
+            if (!Configuration::updateValue('ARTCOKIECHOICESPRO_' . $key, $value)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private function bannerTexts()
+    {
+        $texts = [];
+        foreach (['TEXT', 'LINKTXT', 'BUTTUMTXT', 'REJECT', 'CUSTOMIZE', 'SAVE_PREFS'] as $field) {
+            $name = 'ARTCOKIECHOICESPRO_' . $field;
+            foreach (Language::getLanguages(false) as $language) {
+                $id = (int) $language['id_lang'];
+                $value = Tools::getValue($name . '_' . $id, (string) Configuration::get($name, $id));
+                if (!is_string($value) || Tools::strlen($value) > ($field === 'TEXT' ? 8000 : 512)
+                    || !Validate::isCleanHtml($value)) {
+                    return false;
+                }
+                $texts[$name][$id] = $value;
+            }
+        }
+
+        return $texts;
+    }
+
+    private function validBasicConsentSettings()
+    {
+        $enabled = Tools::getValue('ARTCOKIECHOICESPRO_CONSENTMODE');
+
+        return in_array($enabled, ['0', '1'], true)
+            && (Configuration::get('ARTCOKIECHOICESPRO_MODE') !== 'basic'
+                || ($enabled === '1' && Tools::getValue('ARTCOKIECHOICESPRO_CAT_ANALYTICS_ACTIVE') === '1'));
+    }
+
+    private function trackingFields()
+    {
+        $fields = [
+            [
+                'type' => 'select',
+                'label' => $this->l('Google Consent Mode'),
+                'name' => 'ARTCOKIECHOICESPRO_MODE',
+                'options' => [
+                    'query' => [
+                        ['id' => 'advanced', 'name' => 'Advanced'],
+                        ['id' => 'basic', 'name' => 'Basic'],
+                    ],
+                    'id' => 'id',
+                    'name' => 'name',
+                ],
+                'desc' => $this->l('Basic loads GA4 only after analytics consent. Disable independent Google tags. Advanced uses your existing tags.'),
+            ],
+            [
+                'type' => 'text',
+                'name' => 'ARTCOKIECHOICESPRO_GA4_ID',
+                'label' => $this->l('GA4 measurement ID (Basic)'),
+                'maxlength' => 34,
+                'placeholder' => 'G-XXXXXXXXXX',
+                'class' => 'fixed-width-xl',
+                'desc' => $this->l('Enable Consent Mode and Analytics. Leave blank for compatible Free GA4 or enter a G- ID.'),
+            ],
+        ];
+        $vendors = ['GA' => 'Google Analytics', 'ADS' => 'Google Ads', 'META' => 'Meta Pixel', 'CLARITY' => 'Microsoft Clarity'];
+        if ($this->activeMatomo()) {
+            $fields[] = [
+                'type' => 'select',
+                'label' => $this->l('Matomo tracking mode'),
+                'name' => 'ARTCOKIECHOICESPRO_MATOMO_MODE',
+                'options' => [
+                    'query' => [
+                        ['id' => 'advanced', 'name' => $this->l('Advanced - track without cookies until consent')],
+                        ['id' => 'basic', 'name' => $this->l('Basic - wait for Analytics consent')],
+                        ['id' => 'cookieless', 'name' => $this->l('Cookieless - always track without cookies')],
+                    ],
+                    'id' => 'id',
+                    'name' => 'name',
+                ],
+                'desc' => $this->l('Select Art Cookie Choices Pro in Matomo. This setting is independent of Google Consent Mode.'),
+            ];
+            $vendors['MATOMO'] = 'Matomo';
+        }
+        foreach ($vendors as $key => $vendor) {
+            $name = 'ARTCOKIECHOICESPRO_CLEAR_' . $key;
+            $fields[] = [
+                'type' => 'switch',
+                'label' => $this->l('Remove cookies on refusal or withdrawal') . ' - ' . $vendor,
+                'name' => $name,
+                'is_bool' => true,
+                'values' => [
+                    ['id' => $name . '_on', 'value' => true, 'label' => $this->l('Enabled')],
+                    ['id' => $name . '_off', 'value' => false, 'label' => $this->l('Disabled')],
+                ],
+            ];
+        }
+
+        return $fields;
     }
 
     public function install()
@@ -74,6 +695,7 @@ class ArtCokiechoicespro extends Module
         $this->_clearCache('artcookiechoices.tpl');
 
         return parent::install()
+            && $this->installTrackingSettings()
             && Configuration::updateValue(Tools::strtoupper($this->name) . '_ACTIVE', '1')
             && Configuration::updateValue(Tools::strtoupper($this->name) . '_CONSENTMODE', '1')
             && Configuration::updateValue(Tools::strtoupper($this->name) . '_CONSENT_VERSION', '1')
@@ -103,6 +725,7 @@ class ArtCokiechoicespro extends Module
             && $this->installConsentLogTable()
             && $this->installConsentExportTab()
             && $this->installCookieCategoryConfiguration($category_labels, $category_descriptions)
+            && $this->registerHook('actionOutputHTMLBefore')
             && $this->registerHook('displayHeader')
             && $this->registerHook('CookiesDisable')
             && $this->registerHook('displayFooterBefore')
@@ -113,6 +736,15 @@ class ArtCokiechoicespro extends Module
 
     public function uninstall()
     {
+        foreach (array_keys($this->fontProviders() + ['URLS' => '', 'BUNDLE' => '']) as $key) {
+            Configuration::deleteByName('ACC_FONT_' . $key);
+        }
+        foreach (array_keys($this->mediaServices() + $this->mediaLabels() + ['HOSTS' => '']) as $key) {
+            Configuration::deleteByName('ACC_BLOCK_' . $key);
+        }
+        foreach ($this->trackingDefaults() as $key => $default) {
+            Configuration::deleteByName('ARTCOKIECHOICESPRO_' . $key);
+        }
         Configuration::deleteByName(Tools::strtoupper($this->name) . '_ACTIVE');
         Configuration::deleteByName(Tools::strtoupper($this->name) . '_CONSENTMODE');
         Configuration::deleteByName(Tools::strtoupper($this->name) . '_CONSENT_VERSION');
@@ -162,6 +794,15 @@ class ArtCokiechoicespro extends Module
         $active_2 = '';
         $active_3 = '';
         $active_4 = '';
+        $active_5 = '';
+        $mediaOutput = '';
+        if (Tools::isSubmit('submitMedia')) {
+            $active_1 = '';
+            $active_5 = 'active';
+            $mediaOutput = $this->saveMedia()
+                ? $this->displayConfirmation($this->l('Settings updated'))
+                : $this->displayError($this->l('Check the domains, placeholder text and font URLs. Local caching requires a single shop and downloadable fonts and licenses.'));
+        }
         $this->installConsentExportTab();
         $this->context->controller->addCSS($this->_path . '/views/css/artcookiechoicespro.css', 'all');
         $this->context->smarty->assign('module_dir', $this->_path);
@@ -172,7 +813,11 @@ class ArtCokiechoicespro extends Module
         $useSsl = (bool) Configuration::get('PS_SSL_ENABLED_EVERYWHERE') || (bool) Configuration::get('PS_SSL_ENABLED');
         $shop_base_url = $this->context->link->getBaseLink((int) $this->context->shop->id, $useSsl);
 
-        if (Tools::isSubmit('submitAdv')) {
+        if (Tools::isSubmit('submitAdv') && !$this->saveTrackingSettings()) {
+            $active_1 = '';
+            $active_2 = 'active';
+            $outputadv .= $this->displayError($this->l('Invalid tracking settings. Check the mode, GA4 ID and Analytics category.'));
+        } elseif (Tools::isSubmit('submitAdv')) {
             $active_1 = '';
             $active_2 = 'active';
             $artcookies_url = [];
@@ -244,50 +889,24 @@ class ArtCokiechoicespro extends Module
             $output_consent_log .= $this->displayConfirmation($this->l('Consent log settings updated'));
         }
 
-        if (Tools::isSubmit('submitUpdate')) {
+        $bannerTexts = Tools::isSubmit('submitUpdate') ? $this->bannerTexts() : [];
+        if ($bannerTexts === false) {
+            $output .= $this->displayError($this->l('Check the banner text and button labels in every language.'));
+        } elseif (Tools::isSubmit('submitUpdate') && !$this->validBasicConsentSettings()) {
+            $output .= $this->displayError($this->l('Invalid tracking settings. Check the mode, GA4 ID and Analytics category.'));
+        } elseif (Tools::isSubmit('submitUpdate')) {
             $active_1 = 'active';
             $active_2 = '';
             $active_3 = '';
-            $artcookies_text = [];
-            $artcookies_linktxt = [];
-            $artcookies_buttomtxt = [];
-            $artcookies_reject = [];
-            $artcookies_customize = [];
-            $artcookies_save_preferences = [];
-            $languages = Language::getLanguages(false);
             $artcookies_active = Tools::getValue('ARTCOKIECHOICESPRO_ACTIVE');
             $artcookies_consentmode = Tools::getValue('ARTCOKIECHOICESPRO_CONSENTMODE');
             $artcookies_cms = Tools::getValue('ARTCOKIECHOICESPRO_PRIVACY_CMS');
             $artcookies_target = Tools::getValue('ARTCOKIECHOICESPRO_TARGET');
             $artcookies_revoke = Tools::getValue('ARTCOKIECHOICESPRO_REVOKE');
 
-            foreach ($languages as $lang) {
-                $artcookies_text[$lang['id_lang']] = urldecode(
-                    Tools::getValue('ARTCOKIECHOICESPRO_TEXT_' . $lang['id_lang'])
-                );
-                $artcookies_linktxt[$lang['id_lang']] = urldecode(
-                    Tools::getValue('ARTCOKIECHOICESPRO_LINKTXT_' . $lang['id_lang'])
-                );
-                $artcookies_buttomtxt[$lang['id_lang']] = urldecode(
-                    Tools::getValue('ARTCOKIECHOICESPRO_BUTTUMTXT_' . $lang['id_lang'])
-                );
-                $artcookies_reject[$lang['id_lang']] = urldecode(
-                    Tools::getValue('ARTCOKIECHOICESPRO_REJECT_' . $lang['id_lang'])
-                );
-                $artcookies_customize[$lang['id_lang']] = urldecode(
-                    Tools::getValue('ARTCOKIECHOICESPRO_CUSTOMIZE_' . $lang['id_lang'])
-                );
-                $artcookies_save_preferences[$lang['id_lang']] = urldecode(
-                    Tools::getValue('ARTCOKIECHOICESPRO_SAVE_PREFS_' . $lang['id_lang'])
-                );
+            foreach ($bannerTexts as $name => $values) {
+                Configuration::updateValue($name, $values);
             }
-
-            Configuration::updateValue('ARTCOKIECHOICESPRO_TEXT', $artcookies_text);
-            Configuration::updateValue('ARTCOKIECHOICESPRO_LINKTXT', $artcookies_linktxt);
-            Configuration::updateValue('ARTCOKIECHOICESPRO_BUTTUMTXT', $artcookies_buttomtxt);
-            Configuration::updateValue('ARTCOKIECHOICESPRO_REJECT', $artcookies_reject);
-            Configuration::updateValue('ARTCOKIECHOICESPRO_CUSTOMIZE', $artcookies_customize);
-            Configuration::updateValue('ARTCOKIECHOICESPRO_SAVE_PREFS', $artcookies_save_preferences);
             Configuration::updateValue('ARTCOKIECHOICESPRO_ACTIVE', (int) $artcookies_active);
             Configuration::updateValue('ARTCOKIECHOICESPRO_CONSENTMODE', (int) $artcookies_consentmode);
             Configuration::updateValue('ARTCOKIECHOICESPRO_PRIVACY_CMS', (int) $artcookies_cms);
@@ -320,6 +939,8 @@ class ArtCokiechoicespro extends Module
             'active_1' => $active_1,
             'active_2' => $active_2,
             'active_3' => $active_3,
+            'active_5' => $active_5,
+            'media_setting' => $mediaOutput . $this->renderMediaForm(),
             'active_4' => $active_4,
             'basic_setting' => $basic_setting . $output,
             'advanced_setting' => $advanced_setting . $outputadv,
@@ -356,7 +977,8 @@ class ArtCokiechoicespro extends Module
             'id_language' => $this->context->language->id,
         ];
 
-        $basic_setting = $helper->generateForm([$this->getConfigBasic()]);
+        $form = $this->getConfigBasic();
+        $basic_setting = $helper->generateForm([$form]);
 
         return $basic_setting;
     }
@@ -383,7 +1005,9 @@ class ArtCokiechoicespro extends Module
             'id_language' => $this->context->language->id,
         ];
 
-        $advanced_setting = $helper->generateForm([$this->getConfigAdv()]);
+        $form = $this->getConfigAdv();
+        $form['form']['input'] = array_merge($this->trackingFields(), $form['form']['input']);
+        $advanced_setting = $helper->generateForm([$form]);
 
         return $advanced_setting;
     }
@@ -583,7 +1207,12 @@ class ArtCokiechoicespro extends Module
             );
         }
 
-        return [
+        $tracking = [];
+        foreach ($this->trackingSettings() as $key => $value) {
+            $tracking['ARTCOKIECHOICESPRO_' . $key] = $value;
+        }
+
+        return $tracking + [
             'ARTCOKIECHOICESPRO_EXTACTIVE' => Tools::getValue('ARTCOKIECHOICESPRO_EXTACTIVE', Configuration::get('ARTCOKIECHOICESPRO_EXTACTIVE')),
             'ARTCOKIECHOICESPRO_BANNER_COLOR' => Tools::getValue('ARTCOKIECHOICESPRO_BANNER_COLOR', Configuration::get('ARTCOKIECHOICESPRO_BANNER_COLOR')),
             'ARTCOKIECHOICESPRO_TEXT_COLOR' => Tools::getValue('ARTCOKIECHOICESPRO_TEXT_COLOR', Configuration::get('ARTCOKIECHOICESPRO_TEXT_COLOR')),
@@ -702,12 +1331,12 @@ class ArtCokiechoicespro extends Module
                         'desc' => $this->l('Enable Google and Microsoft Consent Mode'),
                         'values' => [
                             [
-                                'id' => 'active_on',
+                                'id' => 'consent_mode_on',
                                 'value' => true,
                                 'label' => $this->l('Enabled'),
                             ],
                             [
-                                'id' => 'active_off',
+                                'id' => 'consent_mode_off',
                                 'value' => false,
                                 'label' => $this->l('Disabled'),
                             ],
@@ -1000,6 +1629,7 @@ class ArtCokiechoicespro extends Module
             'it' => 'Utilizziamo cookie e tecnologie simili per far funzionare questo sito, migliorare la tua esperienza, misurare il traffico e personalizzare contenuti o annunci. Alcuni cookie sono necessari e sono sempre attivi; i cookie opzionali vengono utilizzati solo con il tuo consenso. Puoi accettare tutti i cookie, rifiutare quelli opzionali o personalizzare le preferenze in qualsiasi momento. Per maggiori informazioni, leggi la nostra cookie policy.',
             'es' => 'Utilizamos cookies y tecnologías similares para que este sitio funcione, mejorar tu experiencia, medir el tráfico y personalizar contenidos o anuncios. Algunas cookies son necesarias y están siempre activas; las cookies opcionales se utilizan solo con tu consentimiento. Puedes aceptar todas las cookies, rechazar las opcionales o personalizar tus preferencias en cualquier momento. Para más información, lee nuestra política de cookies.',
             'fr' => 'Nous utilisons des cookies et des technologies similaires pour faire fonctionner ce site, améliorer votre expérience, mesurer le trafic et personnaliser les contenus ou les publicités. Certains cookies sont nécessaires et restent toujours actifs; les cookies optionnels ne sont utilisés qu’avec votre consentement. Vous pouvez accepter tous les cookies, refuser les cookies optionnels ou personnaliser vos préférences à tout moment. Pour en savoir plus, consultez notre politique relative aux cookies.',
+            'pl' => 'Używamy plików cookie i podobnych technologii, aby zapewnić działanie sklepu, poprawiać komfort korzystania z niego, mierzyć ruch oraz personalizować treści i reklamy. Niezbędne pliki cookie są zawsze aktywne. Opcjonalnych używamy wyłącznie za Twoją zgodą. Możesz zaakceptować wszystkie pliki cookie, odrzucić opcjonalne lub w dowolnej chwili zmienić preferencje. Więcej informacji znajdziesz w polityce plików cookie.',
             'de' => 'Wir verwenden Cookies und ähnliche Technologien, damit diese Website funktioniert, um Ihre Erfahrung zu verbessern, den Datenverkehr zu messen und Inhalte oder Anzeigen zu personalisieren. Einige Cookies sind erforderlich und immer aktiv; optionale Cookies werden nur mit Ihrer Zustimmung verwendet. Sie können alle Cookies akzeptieren, optionale Cookies ablehnen oder Ihre Einstellungen jederzeit anpassen. Weitere Informationen finden Sie in unserer Cookie-Richtlinie.',
         ];
     }
@@ -1022,7 +1652,7 @@ class ArtCokiechoicespro extends Module
                 'save_preferences' => 'Salva preferenze',
             ],
             'es' => [
-                'privacy_link' => 'Leer la politica de cookies',
+                'privacy_link' => 'Leer la política de cookies',
                 'reject' => 'Rechazar',
                 'accept' => 'Aceptar',
                 'customize' => 'Personalizar',
@@ -1033,7 +1663,14 @@ class ArtCokiechoicespro extends Module
                 'reject' => 'Refuser',
                 'accept' => 'Accepter',
                 'customize' => 'Personnaliser',
-                'save_preferences' => 'Enregistrer les preferences',
+                'save_preferences' => 'Enregistrer les préférences',
+            ],
+            'pl' => [
+                'privacy_link' => 'Przeczytaj politykę plików cookie',
+                'reject' => 'Odrzuć',
+                'accept' => 'Akceptuj',
+                'customize' => 'Dostosuj',
+                'save_preferences' => 'Zapisz preferencje',
             ],
             'de' => [
                 'privacy_link' => 'Cookie-Richtlinie lesen',
@@ -1428,6 +2065,22 @@ class ArtCokiechoicespro extends Module
             $categories[] = $this->buildCookieCategoryForFront($category_key, $id_lang, $category_defaults, false);
         }
 
+        if ($this->mediaRules()) {
+            $categories[] = [
+                'key' => 'media', 'label' => $this->l('External media'),
+                'description' => $this->l('Load embedded videos, maps and social content from external providers.'),
+                'required' => false, 'google' => [], 'microsoft' => [],
+            ];
+        }
+
+        if (in_array('block', $this->fontModes(), true)) {
+            $categories[] = [
+                'key' => 'fonts', 'label' => $this->l('External fonts'),
+                'description' => $this->l('Load fonts and icons from external providers who may receive your IP address.'),
+                'required' => false, 'google' => [], 'microsoft' => [],
+            ];
+        }
+
         return $categories;
     }
 
@@ -1475,7 +2128,7 @@ class ArtCokiechoicespro extends Module
             'necessary' => ['security_storage'],
             'functional' => ['functionality_storage', 'personalization_storage'],
             'analytics' => ['analytics_storage'],
-            'performance' => ['analytics_storage'],
+            'performance' => [],
             'marketing' => ['ad_storage', 'ad_user_data', 'ad_personalization'],
             'other' => [],
         ];
@@ -1588,13 +2241,16 @@ class ArtCokiechoicespro extends Module
         $art_consent_log_url = $this->context->link->getModuleLink($this->name, 'consentlog', [], true);
         $art_consent_log_token = $this->getConsentLogToken();
 
-        if ($art_customize_button_txt === false || $art_customize_button_txt === '') {
-            $art_customize_button_txt = 'Customize';
-        }
-
-        if ($art_save_preferences_txt === false || $art_save_preferences_txt === '') {
-            $art_save_preferences_txt = 'Save preferences';
-        }
+        $iso = Tools::strtolower((string) $this->context->language->iso_code);
+        $interfaces = $this->getDefaultInterfaceTexts();
+        $notices = $this->getDefaultPrivacyNoticeTexts();
+        $defaults = isset($interfaces[$iso]) ? $interfaces[$iso] : $interfaces['en'];
+        $art_privacy_info = $art_privacy_info ?: (isset($notices[$iso]) ? $notices[$iso] : $notices['en']);
+        $art_privacy_text_link = $art_privacy_text_link ?: $defaults['privacy_link'];
+        $art_privacy_button = $art_privacy_button ?: $defaults['accept'];
+        $art_reject_button_txt = $art_reject_button_txt ?: $defaults['reject'];
+        $art_customize_button_txt = $art_customize_button_txt ?: $defaults['customize'];
+        $art_save_preferences_txt = $art_save_preferences_txt ?: $defaults['save_preferences'];
 
         if ($art_extactive == 0) {
             $art_privacy_link = $this->context->link->getCMSLink((int) $art_privacy_cms);
@@ -1603,14 +2259,6 @@ class ArtCokiechoicespro extends Module
         }
 
         $arturi = Tools::getHttpHost(true) . __PS_BASE_URI__;
-        $art_disallow_link = $this->context->link->getModuleLink(
-            $this->name,
-            'disallow',
-            [
-                'token' => md5(_COOKIE_KEY_ . $this->name),
-            ],
-            true
-        );
         $art_cookie_categories_json = json_encode($this->getCookieCategoriesForFront((int) $active_lang));
 
         if ($art_cookie_categories_json === false) {
@@ -1618,6 +2266,7 @@ class ArtCokiechoicespro extends Module
         }
 
         $this->smarty->assign([
+            'art_module_version' => $this->version,
             'art_privacy_info' => $art_privacy_info,
             'arturi' => $arturi,
             'art_privacy_link' => $art_privacy_link,
@@ -1637,7 +2286,6 @@ class ArtCokiechoicespro extends Module
             'art_accept_selection_txt' => $art_accept_selection_txt,
             'art_accept_all_txt' => $art_accept_all_txt,
             'art_cookie_preferences_title' => $art_cookie_preferences_title,
-            'art_disallow_link' => $art_disallow_link,
             'art_cookie_categories_base64' => base64_encode($art_cookie_categories_json),
         ]);
 
@@ -1664,15 +2312,36 @@ class ArtCokiechoicespro extends Module
         $artcookies_position = Configuration::get(Tools::strtoupper($this->name . '_POSITION'));
         $art_consentmode = (int) Configuration::get(Tools::strtoupper($this->name . '_CONSENTMODE'));
         $art_consent_version = $this->getConsentVersion();
-        $art_cookie_categories_json = json_encode(
-            $this->getCookieCategoriesForFront((int) $this->context->language->id)
-        );
-
-        if ($art_cookie_categories_json === false) {
-            $art_cookie_categories_json = '[]';
+        $settings = $this->trackingSettings();
+        $basic = $this->usesBasicConsent();
+        $measurement = $basic && $art_consentmode ? $this->basicMeasurementId($settings['GA4_ID']) : '';
+        $matomo = $this->activeMatomo();
+        $matomoMode = '';
+        if ($matomo && $matomo->usesCookieChoices()) {
+            $matomoMode = in_array($settings['MATOMO_MODE'], ['advanced', 'basic', 'cookieless'], true)
+                ? $settings['MATOMO_MODE'] : 'basic';
         }
-
+        $tracking = [
+            'fonts' => $this->fontModes(),
+            'media' => $this->mediaConfig(),
+            'matomoMode' => $matomoMode,
+            'matomo' => $matomoMode !== '' ? (int) $settings['CLEAR_MATOMO'] : 0,
+            'mode' => (int) $art_consentmode,
+            'basic' => (int) $basic,
+            'measurement' => $measurement,
+            'version' => (string) $art_consent_version,
+            'categories' => [],
+            'ga' => (int) $settings['CLEAR_GA'],
+            'ads' => (int) $settings['CLEAR_ADS'],
+            'meta' => (int) $settings['CLEAR_META'],
+            'clarity' => (int) $settings['CLEAR_CLARITY'],
+        ];
+        foreach ($this->getCookieCategoriesForFront((int) $this->context->language->id) as $category) {
+            $tracking['categories'][] = array_intersect_key($category, array_flip(['key', 'required', 'google', 'microsoft']));
+        }
         $this->smarty->assign([
+            'acc_local_fonts' => $this->localFontUrl(),
+            'art_tracking' => base64_encode(json_encode($tracking)),
             'artcookies_bcolor' => $artcookies_bcolor,
             'artcookies_shadow' => $artcookies_shadow,
             'artcookies_cshadow' => $artcookies_cshadow,
@@ -1681,9 +2350,6 @@ class ArtCokiechoicespro extends Module
             'arturi' => pSQL($arturi),
             'artcookies_tbutton' => $artcookies_tbutton,
             'artcookies_position' => $artcookies_position,
-            'art_consentmode' => $art_consentmode,
-            'art_consent_version' => $art_consent_version,
-            'art_cookie_categories_base64' => base64_encode($art_cookie_categories_json),
         ]);
 
         return $this->display(__FILE__, 'artcookiesheader.tpl');

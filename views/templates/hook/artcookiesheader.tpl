@@ -10,95 +10,65 @@
 *
 *}
 
-{if $art_consentmode|intval == 1}
-<script>
-  window.dataLayer = window.dataLayer || [];
-  window.gtag = window.gtag || function() {ldelim}
-    window.dataLayer.push(arguments);
-  {rdelim};
-  (function() {ldelim}
-    var categories = [];
-    var preferences = null;
-    var consentVersion = '{$art_consent_version|escape:'javascript':'UTF-8'}';
-    var storedConsentVersion = null;
-    var googleConsent = {ldelim}
-      ad_storage: 'denied',
-      analytics_storage: 'denied',
-      ad_user_data: 'denied',
-      ad_personalization: 'denied',
-      functionality_storage: 'denied',
-      personalization_storage: 'denied',
-      security_storage: 'granted'
-    {rdelim};
-    var microsoftConsent = {ldelim}
-      ad_storage: 'denied'
-    {rdelim};
-
-    function readCookie(name) {ldelim}
-      var parts = document.cookie ? document.cookie.split(';') : [];
-      var prefix = name + '=';
-      var value;
-
-      for (var index = 0; index < parts.length; index++) {ldelim}
-        value = parts[index].replace(/^\s+/, '');
-
-        if (value.indexOf(prefix) === 0) {ldelim}
-          return decodeURIComponent(value.substring(prefix.length));
-        {rdelim}
-      {rdelim}
-
-      return null;
-    {rdelim}
-
-    function setConsentValue(consent, key, state) {ldelim}
-      if (state === 'granted' || consent[key] !== 'granted') {ldelim}
-        consent[key] = state;
-      {rdelim}
-    {rdelim}
-
-    try {ldelim}
-      categories = JSON.parse(window.atob('{$art_cookie_categories_base64|escape:'javascript':'UTF-8'}'));
-    {rdelim} catch (error) {ldelim}
-      categories = [];
-    {rdelim}
-
-    try {ldelim}
-      storedConsentVersion = readCookie('displayCookieConsentVersion');
-      if (storedConsentVersion === consentVersion) {ldelim}
-        preferences = JSON.parse(readCookie('displayCookieConsentPreferences'));
-      {rdelim}
-    {rdelim} catch (error) {ldelim}
-      preferences = null;
-    {rdelim}
-
-    if (!preferences) {ldelim}
-      preferences = {ldelim}
-        necessary: true
-      {rdelim};
-    {rdelim}
-
-    for (var categoryIndex = 0; categoryIndex < categories.length; categoryIndex++) {ldelim}
-      var category = categories[categoryIndex];
-      var state = preferences[category.key] ? 'granted' : 'denied';
-      var googleKeys = category.google || [];
-      var microsoftKeys = category.microsoft || [];
-
-      for (var googleIndex = 0; googleIndex < googleKeys.length; googleIndex++) {ldelim}
-        setConsentValue(googleConsent, googleKeys[googleIndex], state);
-      {rdelim}
-
-      for (var microsoftIndex = 0; microsoftIndex < microsoftKeys.length; microsoftIndex++) {ldelim}
-        setConsentValue(microsoftConsent, microsoftKeys[microsoftIndex], state);
-      {rdelim}
-    {rdelim}
-
-    window.gtag('consent', 'default', googleConsent);
-    window.uetq = window.uetq || [];
-    window.uetq.push('consent', 'default', microsoftConsent);
-  {rdelim}());
-</script>
+{if !empty($acc_local_fonts)}
+<link rel="stylesheet" href="{$acc_local_fonts|escape:'htmlall':'UTF-8'}">
 {/if}
+{include file='module:artcokiechoicespro/views/templates/hook/tracking.tpl'}
 <style type="text/css">
+{literal}
+iframe.acc-media-hidden {
+  display: none !important;
+}
+
+.acc-media-panel {
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 12rem;
+  padding: 1rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: .55rem;
+  background: #122335;
+  color: #fff;
+  text-align: center;
+  font: normal .94rem/1.35 system-ui, sans-serif;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+
+.acc-media-panel > span {
+  max-width: 46ch;
+}
+
+.acc-media-panel button {
+  padding: .5rem .85rem;
+  border: 1px solid #fff;
+  border-radius: .4rem;
+  background: #fff;
+  color: #122335;
+  cursor: pointer;
+  font: inherit;
+}
+
+.acc-media-panel button:last-child {
+  background: transparent;
+  color: #fff;
+}
+
+.youtube-player > .acc-media-panel,
+.tecrextrainfo-video > .acc-media-panel,
+.embed-responsive > .acc-media-panel {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  height: 100%;
+  min-height: 0;
+  max-width: none !important;
+  background: rgba(12, 26, 42, .88);
+}
+{/literal}
 #cookieChoiceInfo {ldelim}
 		background-color: {$artcookies_bcolor|escape:'htmlall':'UTF-8'} !important;
 		color: {$artcookies_txtcolor|escape:'htmlall':'UTF-8'} !important;

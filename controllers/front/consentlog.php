@@ -131,7 +131,7 @@ class ArtcokiechoicesproConsentlogModuleFrontController extends ModuleFrontContr
     protected function normalizePreferences($raw_preferences)
     {
         $decoded = json_decode($raw_preferences, true);
-        $allowed_keys = ['necessary', 'functional', 'analytics', 'performance', 'marketing', 'other'];
+        $allowed_keys = ['necessary', 'functional', 'analytics', 'performance', 'marketing', 'other', 'media', 'fonts'];
         $preferences = [];
 
         if (!is_array($decoded)) {

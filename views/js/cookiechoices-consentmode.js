@@ -34,11 +34,9 @@
     var preferencesOverlayId = "InformativaPreferencesOverlay";
     var closeCookieBlock = "close_cookie_block";
     var currentCategories = [];
-    var consentModeEnabled = false;
     var consentLogEnabled = false;
     var consentLogUrl = "";
     var consentLogToken = "";
-    var currentDisallowUrl = "#";
     var currentConsentVersion = "1";
     var preferencesOpenedAt = 0;
     var lastFocusedElement = null;
@@ -139,8 +137,7 @@
       acceptSelectionText,
       cancelText,
       titleText,
-      categories,
-      disallowUrl
+      categories
     ) {
       var modal = document.createElement("div");
       var dialog = document.createElement("div");
@@ -177,7 +174,6 @@
       footerLeft.className = "artcookie-preferences-footer-left";
       footerRight.className = "artcookie-preferences-footer-right";
 
-      cancelLink.href = disallowUrl || "#";
       rejectLink.className += " artcookie-reject-button";
       saveLink.className += " artcookie-save-button";
       acceptLink.className += " artcookie-accept-button";
@@ -226,10 +222,10 @@
       closeButtonContainer.style.cssText = "float: right;cursor: pointer;";
       closeButtonContainer.setAttribute("role", "button");
       closeButtonContainer.setAttribute("tabindex", "0");
-      closeButtonContainer.setAttribute("aria-label", "Reject optional cookies and close");
-      closeButtonIcon.classList.add("material-icons");
+      closeButtonContainer.setAttribute("aria-label", rejectText || "Reject optional cookies and close");
+      closeButtonIcon.style.fontStyle = "normal";
       closeButtonIcon.setAttribute("aria-hidden", "true");
-      closeButtonIcon.textContent = "close";
+      closeButtonIcon.textContent = "\u00d7";
 
       closeButtonContainer.appendChild(closeButtonIcon);
       cookieConsentElement.appendChild(closeButtonContainer);
@@ -296,8 +292,7 @@
       acceptSelectionText,
       cancelText,
       titleText,
-      categories,
-      disallowUrl
+      categories
     ) {
       _removePreferencesModal();
 
@@ -310,8 +305,7 @@
           acceptSelectionText,
           cancelText,
           titleText,
-          categories,
-          disallowUrl
+          categories
         )
       );
       document.body.appendChild(fragment.cloneNode(true));
@@ -355,6 +349,11 @@
         return false;
       }
 
+      var preferences = _getEffectivePreferences(currentCategories);
+      var inputs = modal.querySelectorAll('input[type="checkbox"]');
+      for (var i = 0; i < inputs.length; i++) {
+        inputs[i].checked = inputs[i].disabled || preferences[inputs[i].value] === true;
+      }
       lastFocusedElement = document.activeElement;
       modal.setAttribute("aria-hidden", "false");
       overlay.setAttribute("aria-hidden", "false");
@@ -371,33 +370,13 @@
       return true;
     }
 
-    function _isDisallowPreferencesLink(element) {
-      var link = element;
-
-      if (!link || link.id === cancelPreferencesLinkId) {
-        return false;
-      }
-
-      if (typeof link.closest === "function") {
-        link = link.closest("a");
-      }
-
-      if (!link || link.id === cancelPreferencesLinkId || !link.href) {
-        return false;
-      }
-
-      return (
-        link.href.indexOf("module/artcokiechoicespro/disallow") !== -1 ||
-        (
-          link.href.indexOf("module=artcokiechoicespro") !== -1 &&
-          link.href.indexOf("controller=disallow") !== -1
-        )
-      );
-    }
-
     function _getCookieValue(name) {
-      var match = document.cookie.match(new RegExp(name + "=([^;]+)"));
-      return match ? decodeURIComponent(match[1]) : null;
+      try {
+        var match = document.cookie.match(new RegExp("(?:^|;\\s*)" + name + "=([^;]+)"));
+        return match ? decodeURIComponent(match[1]) : null;
+      } catch (error) {
+        return null;
+      }
     }
 
     function _getStoredPreference() {
@@ -427,7 +406,7 @@
     }
 
     function _shouldDisplayConsent() {
-      return !_getStoredPreference() || !_isCurrentConsentVersion();
+      return !_isCurrentConsentVersion() || !/^[yn]$/.test(_getStoredPreference()) || !_getStoredPreferences();
     }
 
     function _buildPreferenceMap(categories, accepted) {
@@ -459,119 +438,20 @@
       var storedPreferences = _getStoredPreferences();
       var storedPreference = _getStoredPreference();
 
-      if (storedPreferences && _isCurrentConsentVersion()) {
-        return storedPreferences;
-      }
-
-      if (storedPreference === "y" && _isCurrentConsentVersion()) {
-        return _buildPreferenceMap(categories, true);
-      }
-
-      return _buildPreferenceMap(categories, false);
-    }
-
-    function _setConsentValue(consent, key, state) {
-      if (state === "granted" || consent[key] !== "granted") {
-        consent[key] = state;
-      }
-    }
-
-    function _buildConsentState(categories, preferences) {
-      var googleConsent = {
-        ad_storage: "denied",
-        analytics_storage: "denied",
-        ad_user_data: "denied",
-        ad_personalization: "denied",
-        functionality_storage: "denied",
-        personalization_storage: "denied",
-        security_storage: "granted"
-      };
-      var microsoftConsent = {
-        ad_storage: "denied"
-      };
-
-      for (var i = 0; i < categories.length; i++) {
-        var category = categories[i];
-        var state = preferences[category.key] ? "granted" : "denied";
-        var googleKeys = category.google || [];
-        var microsoftKeys = category.microsoft || [];
-
-        for (var googleIndex = 0; googleIndex < googleKeys.length; googleIndex++) {
-          _setConsentValue(googleConsent, googleKeys[googleIndex], state);
-        }
-
-        for (var microsoftIndex = 0; microsoftIndex < microsoftKeys.length; microsoftIndex++) {
-          _setConsentValue(microsoftConsent, microsoftKeys[microsoftIndex], state);
+      var values = _buildPreferenceMap(categories, false);
+      if (storedPreference === "y" && storedPreferences && _isCurrentConsentVersion()) {
+        for (var i = 0; i < categories.length; i++) {
+          var key = categories[i].key;
+          values[key] = !!categories[i].required || storedPreferences[key] === true;
         }
       }
 
-      return {
-        google: googleConsent,
-        microsoft: microsoftConsent
-      };
+      return values;
     }
 
-    function _googleConsentDefault(consent) {
-      if (typeof window.gtag === "function") {
-        window.gtag("consent", "default", consent);
-      } else if (window.dataLayer && Array.isArray(window.dataLayer)) {
-        window.dataLayer.push({
-          event: "default_consent",
-          ad_storage: consent.ad_storage,
-          analytics_storage: consent.analytics_storage,
-          ad_user_data: consent.ad_user_data,
-          ad_personalization: consent.ad_personalization,
-          functionality_storage: consent.functionality_storage,
-          personalization_storage: consent.personalization_storage,
-          security_storage: consent.security_storage
-        });
-      }
-    }
-
-    function _googleConsentUpdate(consent) {
-      if (typeof window.gtag === "function") {
-        window.gtag("consent", "update", consent);
-      } else if (window.dataLayer && Array.isArray(window.dataLayer)) {
-        window.dataLayer.push({
-          event: "consent_update",
-          ad_storage: consent.ad_storage,
-          analytics_storage: consent.analytics_storage,
-          ad_user_data: consent.ad_user_data,
-          ad_personalization: consent.ad_personalization,
-          functionality_storage: consent.functionality_storage,
-          personalization_storage: consent.personalization_storage,
-          security_storage: consent.security_storage
-        });
-      }
-    }
-
-    function _msConsentDefault(consent) {
-      if (!window.uetq) {
-        return;
-      }
-      window.uetq.push("consent", "default", consent);
-    }
-
-    function _msConsentUpdate(consent) {
-      if (!window.uetq) {
-        return;
-      }
-      window.uetq.push("consent", "update", consent);
-    }
-
-    function _applyConsent(preferences, update) {
-      if (!consentModeEnabled) {
-        return;
-      }
-
-      var consent = _buildConsentState(currentCategories, preferences);
-
-      if (update) {
-        _googleConsentUpdate(consent.google);
-        _msConsentUpdate(consent.microsoft);
-      } else {
-        _googleConsentDefault(consent.google);
-        _msConsentDefault(consent.microsoft);
+    function _applyConsent(preferences) {
+      if (window.artCookieTracking) {
+        window.artCookieTracking.update(preferences);
       }
     }
 
@@ -628,10 +508,14 @@
         }
       }
 
-      _applyConsent(preferences, true);
-      _writeCookie(cookieName, accepted ? "y" : "n");
-      _writeCookie(preferencesCookieName, JSON.stringify(preferences));
-      _writeCookie(consentVersionCookieName, currentConsentVersion);
+      try {
+        _writeCookie(cookieName, accepted ? "y" : "n");
+        _writeCookie(preferencesCookieName, JSON.stringify(preferences));
+        _writeCookie(consentVersionCookieName, currentConsentVersion);
+      } catch (error) {
+        // A storage restriction must not prevent withdrawal on this page.
+      }
+      _applyConsent(preferences);
       _sendConsentLog(preferences, action || "save_selection");
     }
 
@@ -686,13 +570,10 @@
       logToken
     ) {
       currentCategories = _normalizeCategories(categories);
-      consentModeEnabled = !!enableConsentMode;
       consentLogEnabled = !!enableConsentLog;
       consentLogUrl = logUrl || "";
       consentLogToken = logToken || "";
-      currentDisallowUrl = disallowUrl || "#";
       currentConsentVersion = consentVersion || "1";
-      _applyConsent(_getEffectivePreferences(currentCategories), false);
 
       if (currentCategories.length > 0) {
         _ensurePreferencesModal(
@@ -701,8 +582,7 @@
           acceptSelectionText,
           cancelText,
           titleText,
-          currentCategories,
-          currentDisallowUrl
+          currentCategories
         );
       }
 
@@ -869,6 +749,12 @@
         return;
       }
 
+      if (target.id === cancelPreferencesLinkId) {
+        event.preventDefault();
+        _closePreferencesModal();
+        return;
+      }
+
       if (target.id === acceptLinkId) {
         event.preventDefault();
         event.stopPropagation();
@@ -900,8 +786,7 @@
       if (
         target.getAttribute("data-artcookie-preferences") === "1" ||
         (typeof target.closest === "function" &&
-          target.closest("[data-artcookie-preferences=\"1\"]")) ||
-        _isDisallowPreferencesLink(target)
+          target.closest("[data-artcookie-preferences=\"1\"]"))
       ) {
         if (_openPreferencesModal()) {
           event.preventDefault();
@@ -955,6 +840,15 @@
     });
 
     var exports = {};
+    exports.openPreferences = _openPreferencesModal;
+    exports.acceptMedia = function () {
+      var preferences = _getEffectivePreferences(currentCategories);
+      if (!Object.prototype.hasOwnProperty.call(preferences, "media")) return;
+      preferences.media = true;
+      _savePreferences(preferences, "save_selection");
+      _removeCookieConsent();
+      _closePreferencesModal();
+    };
     exports.showCookieConsentBar = showCookieConsentBar;
     exports.showCookieConsentDialog = showCookieConsentDialog;
     exports._acceptLinkClick = _acceptLinkClick;

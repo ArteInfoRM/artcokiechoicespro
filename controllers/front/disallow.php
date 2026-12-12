@@ -25,15 +25,19 @@ class ArtcokiechoicesproDisallowModuleFrontController extends ModuleFrontControl
         $this->valid_token = md5(_COOKIE_KEY_ . $this->module->name) === Tools::getValue('token', '');
 
         if ($this->valid_token) {
-            $cookie_names = [
-                'displayCookieConsent',
-                'displayCookieConsentPreferences',
-                'displayCookieConsentVersion',
+            $preferences = ['necessary' => true, 'media' => false, 'fonts' => false];
+            foreach ($this->module->getCookieCategoryKeys() as $key) {
+                $preferences[$key] = false;
+            }
+            $values = [
+                'displayCookieConsent' => 'n',
+                'displayCookieConsentPreferences' => json_encode($preferences),
+                'displayCookieConsentVersion' => $this->module->getConsentVersion(),
             ];
-
-            foreach ($cookie_names as $cookie_name) {
-                setcookie($cookie_name, '', time() - 3600, '/');
-                unset($_COOKIE[$cookie_name]);
+            $expires = strtotime('+6 months');
+            foreach ($values as $name => $value) {
+                setcookie($name, $value, $expires, '/', '', Tools::usingSecureMode());
+                $_COOKIE[$name] = $value;
             }
         }
     }

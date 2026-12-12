@@ -116,12 +116,25 @@
 <h1>Art Cookie Choices Pro</h1>
 <p>Art Cookie Choices Pro is a PrestaShop module by Tecnoacquisti.com / Arte e Informatica for managing a GDPR-oriented cookie banner with granular consent preferences.</p>
 <p>The module is designed for PrestaShop 1.7, 8 and 9, including both Classic and Hummingbird-based themes. It supports Google Consent Mode v2 and Microsoft UET Consent Mode without requiring core overrides.</p>
+<h2>Preventive blocking</h2>
+<p>Run the native module upgrade to register actionOutputHTMLBefore. Clear compiled templates, combined assets and page caches. Open <strong>Preventive blocking</strong> and enable the iframe services that should wait for consent. YouTube (including youtube-nocookie), Vimeo, Google Maps, Facebook, Instagram, TikTok and Spotify are enabled by default. To include another provider, enable custom domains and enter exact hostnames separated by commas. Include each subdomain separately.</p>
+<p>Customize the title, message and both button labels for each shop language. Use {service} to identify the provider. Keep the consent button explicit. It authorizes <strong>all enabled external media</strong> without changing analytics or advertising choices. Visitors can also open preferences, reject or withdraw consent. Withdrawal unloads the affected players and cannot undo earlier requests. A previously saved selection without the media permission leaves media blocked.</p>
+<p>Use Art Fast YouTube 1.0.8 for shop-hosted images and Tec Extra Info 1.4.2 for product galleries and Shorts. Test with a fresh browser session, after rejection, acceptance and withdrawal. Check network requests for each integration. The blocker targets iframe sources and integrated players. Standalone images, scripts, social SDKs, preconnect hints and custom injection methods can require separate integration. Check the theme renders the header and footer hooks.</p>
+<h3>External fonts</h3>
+<p>Under <strong>Preventive blocking</strong>, select a policy for Google Fonts, Google Material Icons / Symbols, Font Awesome CDN and Adobe Fonts. All four settings default to disabled so existing storefronts keep their typography. If Tec Theme already hosts your fonts locally, leave those settings disabled. Local shop files are left untouched.</p>
+<ul>
+<li><strong>Disabled</strong> keeps the original resources.</li>
+<li><strong>Wait for external font consent</strong> defers matching stylesheet links, preloads, connection hints and inline CSS references until the visitor grants <strong>External fonts</strong>. This optional category is independent of external media and Google Consent Mode. Check fallback fonts and icon-only controls before enabling it. Withdrawal removes the managed links and disables the managed inline references. Previously downloaded files may remain in the browser cache.</li>
+<li><strong>Local cache</strong> is available for Google Fonts. In a single shop context, paste the exact HTTPS Google Fonts stylesheet URLs used by your theme, one per line (up to eight). For example, use <code>https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&amp;display=swap</code>. Include all families and weights. Save to fetch the stylesheets, WOFF2 files and licenses on the server. Saving again refreshes the cache. If a download or validation fails the new bundle is not activated. Missing variants fall back to the theme font stack. Matching remote Google Fonts links stay disabled even after consent.</li>
+</ul>
+<p>The independent cache implementation in <code>classes/LocalGoogleFonts.php</code> is adapted from Tec Theme under AFL-3.0. It requires PHP cURL, OpenSSL, outbound HTTPS to fonts.googleapis.com, fonts.gstatic.com and raw.githubusercontent.com, and write access to <code>img/artcokiechoicespro/fonts/</code>. Bundles are versioned by shop and content. Keep license files with each bundle. Old bundles remain available to cached pages.</p>
+<p>Use separate links for Material Icons and text fonts. Review mixed stylesheets, third-party JavaScript kits, HTTP Link headers, CSS files loaded separately and scripts that insert resources before the banner runs. The module cannot inspect every nested request. After upgrade, clear page and asset caches and check actual requests in a fresh browser session before and after consent and withdrawal.</p>
 <h2>Features</h2>
 <ul>
 <li>Cookie banner with accept, reject, customize and close actions.</li>
 <li>Dedicated cookie preferences popup with category-level consent choices.</li>
 <li>Footer link and customer account link to reopen cookie preferences.</li>
-<li>Consent reset controller protected by module token.</li>
+<li>Direct withdrawal link protected by the module token.</li>
 <li>Granular preferences stored in <code>displayCookieConsentPreferences</code>.</li>
 <li>Backward-compatible consent flag stored in <code>displayCookieConsent</code>.</li>
 <li>Consent version stored in <code>displayCookieConsentVersion</code>, with an automatic counter enabled by default.</li>
@@ -157,12 +170,12 @@
 <h2>Cookie Preferences</h2>
 <p>The customize button opens a dedicated preferences popup. Its footer includes:</p>
 <ul>
-<li>Cancel: opens the consent reset controller.</li>
+<li>Cancel: discards unsaved changes and closes the popup.</li>
 <li>Reject all: rejects all optional categories.</li>
 <li>Accept selection: saves the selected categories.</li>
 <li>Accept all: accepts every category.</li>
 </ul>
-<p>The footer and account-page links open the preferences popup instead of resetting cookies immediately. The reset controller remains available through the Cancel button inside the preferences popup.</p>
+<p>The footer and account-page links open the preferences popup instead of resetting cookies immediately. Reopening the popup restores saved choices. The direct withdrawal URL in the Documentation tab records a refusal of optional cookies. The visitor can change that choice through the footer or account link.</p>
 <p>Consent choices are stored for six months. The module stores a consent version in the visitor cookie and, by default, increments it automatically when module settings are saved. Existing visitors will then be asked to review their preferences again after relevant banner, category, provider or policy changes.</p>
 <p>The automatic consent version counter is available in the advanced configuration and is enabled by default.</p>
 <h2>Server-Side Consent Log</h2>
@@ -198,7 +211,7 @@ LinkedInBot
 Pinterestbot</code></pre>
 <p>The list accepts one signature per line. Comma-separated values are also accepted. Matching is case-insensitive.</p>
 <h2>Localized Defaults</h2>
-<p>On installation, the module preconfigures banner text and the following labels for English, Italian, Spanish, French and German:</p>
+<p>On installation, the module preconfigures banner text and the following labels for English, Italian, Spanish, French, German and Polish:</p>
 <ul>
 <li>Privacy link text</li>
 <li>Reject button text</li>
@@ -208,29 +221,56 @@ Pinterestbot</code></pre>
 </ul>
 <p>Any other active language falls back to English. Existing merchant-customized texts are not overwritten by upgrades.</p>
 <p>The module translation files also include the same interface keys for English, Italian, Spanish, French, German, British English and Polish, so back-office and front-office labels remain available through the PrestaShop translation system.</p>
+<h2>Google Consent Mode and cookie removal</h2>
+<p>Keep Cookiechoices first in <code>displayHeader</code>. Enable Consent Mode in Basic settings and select the Google mode separately from the settings tab.</p>
+<h3>Advanced</h3>
+<p>This is the default for new and existing shops. Keep your existing tag loader. Cookiechoices sets consent defaults in the header and updates them when choices change. Google tags may send cookieless requests while consent is denied.</p>
+<h3>Basic for GA4</h3>
+<ol>
+<li>Enable the Analytics category and Consent Mode, then select Basic.</li>
+<li>With active Free GA4 1.1.2, configure the measurement ID in Free GA4 and</li>
+</ol>
+<p>   leave the Cookiechoices ID blank. Upgrade older Free GA4 versions first.    Without Free GA4, enter the GA4 measurement ID in Cookiechoices. This    standalone loader configures GA4 without adding e-commerce events.</p>
+<ol>
+<li>Disable any other GA4 or GTM loader in the theme, tag manager or third-party</li>
+</ol>
+<p>   modules. Basic controls the integrated GA4 loader only. Independent Google    Ads, Meta, Clarity and other scripts need their own consent integration.</p>
+<ol>
+<li>Save, clear shop and asset caches and check a fresh browser session.</li>
+</ol>
+<p>   No managed GA4 tag should load before Analytics consent. Accept Analytics,    check for a single loader, then withdraw and reload to verify it stays off.</p>
+<p>On withdrawal the module disables the managed measurement ID and sends the consent update to an already loaded tag. The script remains in memory until navigation. Free GA4 skips events while consent is denied and does not replay them later. Basic does not unload arbitrary scripts or retract earlier requests.</p>
+<h3>Selective cookie removal</h3>
+<p>Each provider has a separate switch, enabled by default. When consent is absent or withdrawn, the browser attempts to expire matching first-party cookies at page load and when choices change.</p>
+<table><thead><tr><th>Category</th><th>Provider</th><th>Recognized names</th></tr></thead><tbody><tr><td>Analytics</td><td>Google Analytics</td><td><code>_ga</code>, <code>_ga_<em></code>, <code>_gid</code>, <code>_gat</code>, <code>_gat_</em></code>, <code>_gac_*</code></td></tr><tr><td>Analytics</td><td>Microsoft Clarity</td><td><code>_clck</code>, <code>_clsk</code></td></tr><tr><td>Marketing</td><td>Google Ads</td><td><code>_gcl_*</code></td></tr><tr><td>Marketing</td><td>Meta Pixel</td><td><code>_fbp</code>, <code>_fbc</code></td></tr></tbody></table>
+<p>The allowlist excludes PrestaShop session, cart and consent cookies. Cleanup covers visible cookies on the current host and accessible parent domains at the root and current path prefixes. Shared domain cookies can affect sibling shops. JavaScript cannot remove HttpOnly cookies, inaccessible paths or cookies on other origins. Independent scripts can recreate cookies. Test custom cookie prefixes and integrations separately.</p>
+<h2>Matomo integration</h2>
+<p>Use Tec Matomo 1.3.2 and select <strong>Art Cookie Choices Pro</strong> as its consent manager. Enable tracking in Tec Matomo. In Cookiechoices, open Advanced settings and choose <strong>Matomo tracking mode</strong> separately from Google Consent Mode. The selector appears when a compatible Tec Matomo module is active.</p>
+<ul>
+<li><strong>Basic</strong> waits for Analytics consent before loading the tracker. Refusal</li>
+</ul>
+<p>  stops new measurements. Cart and purchase events skipped while denied are   not replayed.</p>
+<ul>
+<li><strong>Advanced</strong> is the default for this integration. Measurements start</li>
+</ul>
+<p>  immediately. Cookies are enabled only with Analytics consent.</p>
+<ul>
+<li><strong>Cookieless</strong> measures without tracker cookies even after acceptance.</li>
+</ul>
+<p>Performance alone never grants Analytics. Only the current consent version is used. Matomo also works when Google Consent Mode is off. The Matomo cleanup switch targets accessible standard <code>_pk_id.<em></code>, <code>_pk_ses.</em></code>, <code>_pk_ref.<em></code>, <code>_pk_cvar.</em></code>, <code>_pk_hsr.*</code>, <code>_pk_testcookie</code>, <code>mtm_consent</code> and <code>mtm_cookie_consent</code> cookies, preserving opt-out markers. It controls additional browser cleanup only. Matomo can also delete its own cookies when disabled. Cookies shared by several Matomo sites on the same domain may be affected.</p>
 <h2>Consent Mode Mapping</h2>
 <p>Google Consent Mode v2 signals are updated after user choices:</p>
 <ul>
 <li>Advertising cookies: <code>ad_storage</code>, <code>ad_user_data</code>, <code>ad_personalization</code></li>
 <li>Analytics cookies: <code>analytics_storage</code></li>
-<li>Performance cookies: <code>analytics_storage</code></li>
+<li>Performance cookies: no Google storage permission</li>
 <li>Functional cookies: <code>functionality_storage</code>, <code>personalization_storage</code></li>
 <li>Necessary cookies: <code>security_storage</code></li>
 </ul>
 <p>Microsoft UET <code>ad_storage</code> is mapped to the advertising category.</p>
 <p>For Google Tag Assistant validation, keep Art Cookie Choices Pro before any GA4, Google Tag Manager, Google Ads or Conversion Linker module in the PrestaShop <code>displayHeader</code> hook order. The module sets Consent Mode defaults in the header, and Google requires those defaults to run before any tag reads consent state.</p>
 <h2>Release Notes</h2>
-<p>Version <code>1.6.4</code> includes:</p>
-<ul>
-<li>Six-month consent preference cookie lifetime.</li>
-<li>Automatic consent version counter to invalidate old choices after relevant changes.</li>
-<li>Optional server-side consent log with anonymized technical identifiers and configurable retention.</li>
-<li>Consent log export in CSV, JSON and XML formats.</li>
-<li>Guest ID in the consent log to improve anonymous visitor traceability.</li>
-<li>Removal of the legacy bundled jQuery loader; the banner now runs only on native JavaScript.</li>
-<li><code>SameSite=Lax</code> and <code>Secure</code> on HTTPS for technical consent cookies.</li>
-<li>Better keyboard and focus handling in the preferences popup.</li>
-</ul>
+<p>Version <code>1.7.0</code> adds independent consent for embedded media and external fonts, local Google Fonts caching, configurable GA4 and Matomo tracking, and selective cookie cleanup. Tracking controls are now in Advanced settings. Run the native module upgrade to register the output hook and clear page and asset caches. Review the <a href="CHANGELOG.md">changelog</a> for all changes.</p>
 <h2>Support</h2>
 <ul>
 <li>GitHub issues: https://github.com/ArteInfoRM/artcokiechoicespro/issues</li>
