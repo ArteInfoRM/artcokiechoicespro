@@ -209,13 +209,25 @@ cookieChoices.showCookieConsentBar(
   linkTarget,
   rejectText,
   customizeText,
-  savePreferencesText,
+  cancelText,
+  rejectAllText,
+  acceptSelectionText,
+  acceptAllText,
+  titleText,
+  disallowUrl,
   categories,
-  consentModeEnabled
+  enableConsentMode,
+  consentVersion,
+  enableConsentLog,
+  logUrl,
+  logToken,
+  layout
 );
 ```
 
-The last argument controls whether Google/Microsoft consent updates are emitted. The preferences UI is available independently from Consent Mode.
+The `enableConsentMode` flag controls whether Google/Microsoft consent updates are emitted. The preferences UI is available independently from Consent Mode.
+
+The optional `layout` object provides a numeric `style` from 1 to 6, a `position`, validated `colours`, a `shadow` flag and translated `title` and `save` labels. The module reads `ARTCOKIECHOICESPRO_BANNER_STYLE` and falls back to style 1. Styles 2, 3 and 5 use the existing consent actions. Changing a checkbox or switch alone does not save consent.
 
 ## Banner Position
 
@@ -224,6 +236,8 @@ Supported values:
 - `top`
 - `bottom`
 - `center`
+- `bottom-left`
+- `bottom-right`
 
 Validate submitted values server-side with an allowlist. Fallback should be `bottom`.
 

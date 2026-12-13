@@ -3,6 +3,14 @@ All notable changes to this project are documented below.
 
 ---
 
+## [1.8.0] - 2026-12-13
+
+- Add compact, accordion and floating card layouts, plus bottom-left and bottom-right positions.
+- Preview all six layouts in desktop and mobile views before saving. Preview choices do not update consent or send consent logs.
+- Add checkbox and switch layouts under Advanced. Apply the configured colours, position and shadow to every layout. Keep the classic layout as the default.
+- Shorten default category names, keep Other cookies last and give necessary cookies their own row in the checkbox layout.
+- Display entity-encoded apostrophes correctly in the policy link and other banner labels.
+
 ## [1.7.1] - 2026-12-12
 
 - Show Tec Theme font availability per shop and reuse matching local variants with a complete fallback.

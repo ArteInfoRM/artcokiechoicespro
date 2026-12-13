@@ -50,6 +50,7 @@
   <div class="tab-pane {$active_2|escape:'htmlall':'UTF-8'}" id="template_2">
     {* HelperForm escapes tracking and design fields. Status messages use fixed translations. *}
     {$advanced_setting nofilter}
+    {include file='module:artcokiechoicespro/views/templates/admin/banner-preview.tpl'}
   </div>
 
   <div class="tab-pane {$active_5|escape:'htmlall':'UTF-8'}" id="template_5">

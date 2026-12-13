@@ -34,6 +34,7 @@
     var preferencesOverlayId = "InformativaPreferencesOverlay";
     var closeCookieBlock = "close_cookie_block";
     var currentCategories = [];
+    var preview = false;
     var consentLogEnabled = false;
     var consentLogUrl = "";
     var consentLogToken = "";
@@ -210,7 +211,6 @@
       linkTarget,
       rejectText,
       customizeText,
-      saveText,
       categories
     ) {
       var cookieConsentElement = document.createElement("div");
@@ -249,28 +249,114 @@
       return cookieConsentElement;
     }
 
-    function _createDialogElement(
-      cookieText,
-      acceptText,
-      linkText,
-      linkHref,
-      linkTarget,
-      rejectText,
-      customizeText,
-      saveText,
-      categories
-    ) {
-      return _createHeaderElement(
-        cookieText,
-        acceptText,
-        linkText,
-        linkHref,
-        linkTarget,
-        rejectText,
-        customizeText,
-        saveText,
-        categories
-      );
+    function _createBannerOptions(categories, style) {
+      var options = document.createElement('div');
+      var preferences = _getEffectivePreferences(categories);
+      var fragment = document.createDocumentFragment();
+      options.className = 'acc-options';
+
+      categories.forEach(function (category) {
+        var label = document.createElement('label');
+        var input = document.createElement('input');
+        var caption = document.createElement('span');
+        input.type = 'checkbox';
+        input.value = category.key;
+        input.checked = !!category.required || !!preferences[category.key];
+        input.disabled = !!category.required;
+        if (category.required) {
+          label.className = 'acc-required';
+        }
+        if (style === 3 || style === 5) {
+          input.setAttribute('role', 'switch');
+        }
+        _setElementText(caption, category.label || category.key);
+        if (style === 5) {
+          var row = document.createElement('div');
+          var details = document.createElement('details');
+          var summary = document.createElement('summary');
+          var description = document.createElement('p');
+          row.className = 'acc-category';
+          summary.appendChild(caption);
+          _setElementText(description, category.description || '');
+          details.appendChild(summary);
+          details.appendChild(description);
+          input.setAttribute('aria-label', category.label || category.key);
+          row.appendChild(details);
+          row.appendChild(input);
+          options.appendChild(row);
+          return;
+        }
+        label.appendChild(input);
+        label.appendChild(caption);
+        if (style === 2 && category.required) {
+          fragment.appendChild(label);
+        } else {
+          options.appendChild(label);
+        }
+      });
+
+      fragment.appendChild(options);
+      return fragment;
+    }
+
+    function _applyAppearance(element, layout) {
+      if (!element || !layout || !layout.colours) return;
+      var colours = layout.colours;
+      var style = element.style;
+      style.setProperty('--acc-background', colours.BANNER);
+      style.setProperty('--acc-text', colours.TEXT);
+      style.setProperty('--acc-accent', colours.BUTTON);
+      style.setProperty('--acc-button-text', colours.BTEXT);
+      style.setProperty('--acc-shadow', layout.shadow ? '0 0 6px ' + colours.SHADOW : 'none');
+    }
+
+    function _applyBannerLayout(banner, layout, categories) {
+      _applyAppearance(banner, layout);
+      banner.setAttribute('data-position', (layout && layout.position) || 'bottom');
+      if (!layout || [2, 3, 4, 5, 6].indexOf(layout.style) === -1) {
+        return;
+      }
+
+      var notice = banner.querySelector('#InformativaSpan');
+      var policy = banner.querySelector('#InformativaClick');
+      var customize = banner.querySelector('#' + customizeLinkId);
+      var actions = document.createElement('div');
+      var decisions = document.createElement('div');
+      banner.className = 'acc-banner acc-style-' + layout.style;
+      if ([2, 5, 6].indexOf(layout.style) !== -1) {
+        var title = document.createElement('div');
+        title.className = 'acc-title';
+        _setElementText(title, layout.title);
+        banner.insertBefore(title, notice);
+      }
+      if (policy) {
+        notice.appendChild(document.createTextNode(' '));
+        notice.appendChild(policy);
+      }
+
+      actions.className = 'acc-actions';
+      decisions.className = 'acc-decisions';
+      if (customize && layout.style !== 5) {
+        actions.appendChild(customize);
+      }
+      if (customize && [2, 3, 5].indexOf(layout.style) !== -1) {
+        var save = document.createElement('button');
+        save.type = 'button';
+        save.className = 'acc-save';
+        save.hidden = layout.style !== 5;
+        if (layout.style === 5) banner.removeChild(customize);
+        _setElementText(save, layout.save);
+        banner.appendChild(_createBannerOptions(categories, layout.style));
+        actions.appendChild(save);
+      }
+      decisions.appendChild(banner.querySelector('#' + rejectLinkId));
+      decisions.appendChild(banner.querySelector('#' + acceptLinkId));
+      if (layout.style === 6) {
+        actions.insertBefore(decisions, actions.firstChild);
+      } else {
+        actions.appendChild(decisions);
+      }
+      banner.appendChild(actions);
     }
 
     function _removePreferencesModal() {
@@ -349,7 +435,10 @@
         return false;
       }
 
-      var preferences = _getEffectivePreferences(currentCategories);
+      var options = document.querySelector('#' + cookieConsentId + ' .acc-options');
+      var preferences = options
+        ? _getPreferencesFromInputs(currentCategories, options)
+        : _getEffectivePreferences(currentCategories);
       var inputs = modal.querySelectorAll('input[type="checkbox"]');
       for (var i = 0; i < inputs.length; i++) {
         inputs[i].checked = inputs[i].disabled || preferences[inputs[i].value] === true;
@@ -371,6 +460,7 @@
     }
 
     function _getCookieValue(name) {
+      if (preview) return null;
       try {
         var match = document.cookie.match(new RegExp("(?:^|;\\s*)" + name + "=([^;]+)"));
         return match ? decodeURIComponent(match[1]) : null;
@@ -419,16 +509,14 @@
       return preferences;
     }
 
-    function _getPreferencesFromInputs(categories) {
-      var preferences = {};
-
-      for (var i = 0; i < categories.length; i++) {
-        var category = categories[i];
-        var input = document.querySelector(
-          "#" + preferencesModalId + " input[name=\"artcookie_category_" + category.key + "\"]"
-        );
-
-        preferences[category.key] = !!category.required || !!(input && input.checked);
+    function _getPreferencesFromInputs(categories, container) {
+      var preferences = _buildPreferenceMap(categories, false);
+      var inputs = container.querySelectorAll('input[type="checkbox"]');
+      for (var i = 0; i < inputs.length; i++) {
+        var key = inputs[i].value;
+        if (Object.prototype.hasOwnProperty.call(preferences, key)) {
+          preferences[key] = preferences[key] || inputs[i].checked;
+        }
       }
 
       return preferences;
@@ -500,6 +588,7 @@
     }
 
     function _savePreferences(preferences, action) {
+      if (preview) return;
       var accepted = false;
 
       for (var key in preferences) {
@@ -540,8 +629,8 @@
       return false;
     }
 
-    function _savePreferencesClick() {
-      _savePreferences(_getPreferencesFromInputs(currentCategories), "save_selection");
+    function _savePreferencesClick(container) {
+      _savePreferences(_getPreferencesFromInputs(currentCategories, container), 'save_selection');
       _removeCookieConsent();
       _closePreferencesModal();
       return false;
@@ -553,7 +642,6 @@
       linkText,
       linkHref,
       linkTarget,
-      isDialog,
       rejectText,
       customizeText,
       cancelText,
@@ -567,8 +655,10 @@
       consentVersion,
       enableConsentLog,
       logUrl,
-      logToken
+      logToken,
+      layout
     ) {
+      preview = !!(layout && layout.preview);
       currentCategories = _normalizeCategories(categories);
       consentLogEnabled = !!enableConsentLog;
       consentLogUrl = logUrl || "";
@@ -586,32 +676,21 @@
         );
       }
 
+      _applyAppearance(document.getElementById(preferencesModalId), layout);
       if (_shouldDisplayConsent()) {
         _removeCookieConsent();
 
-        var consentElement = isDialog
-          ? _createDialogElement(
-            cookieText,
-            acceptText,
-            linkText,
-            linkHref,
-            linkTarget,
-            rejectText,
-            customizeText,
-            acceptSelectionText,
-            currentCategories
-          )
-          : _createHeaderElement(
-            cookieText,
-            acceptText,
-            linkText,
-            linkHref,
-            linkTarget,
-            rejectText,
-            customizeText,
-            acceptSelectionText,
-            currentCategories
-          );
+        var consentElement = _createHeaderElement(
+          cookieText,
+          acceptText,
+          linkText,
+          linkHref,
+          linkTarget,
+          rejectText,
+          customizeText,
+          currentCategories
+        );
+        _applyBannerLayout(consentElement, layout, currentCategories);
 
         var fragment = document.createDocumentFragment();
         fragment.appendChild(consentElement);
@@ -638,7 +717,8 @@
       consentVersion,
       enableConsentLog,
       logUrl,
-      logToken
+      logToken,
+      layout
     ) {
       _showCookieConsent(
         cookieText,
@@ -646,7 +726,6 @@
         linkText,
         linkHref,
         linkTarget,
-        false,
         rejectText,
         customizeText || "Customize",
         cancelText || "Cancel",
@@ -660,7 +739,8 @@
         consentVersion || "1",
         enableConsentLog,
         logUrl || "",
-        logToken || ""
+        logToken || "",
+        layout
       );
     }
 
@@ -683,7 +763,8 @@
       consentVersion,
       enableConsentLog,
       logUrl,
-      logToken
+      logToken,
+      layout
     ) {
       _showCookieConsent(
         cookieText,
@@ -691,7 +772,6 @@
         linkText,
         linkHref,
         linkTarget,
-        true,
         rejectText,
         customizeText || "Customize",
         cancelText || "Cancel",
@@ -705,7 +785,8 @@
         consentVersion || "1",
         enableConsentLog,
         logUrl || "",
-        logToken || ""
+        logToken || "",
+        layout
       );
     }
 
@@ -742,10 +823,27 @@
       }
     }
 
+    document.addEventListener('change', function (event) {
+      var banner = document.getElementById(cookieConsentId);
+      if (banner && banner.contains(event.target) && event.target.type === 'checkbox') {
+        var save = banner.querySelector('.acc-save');
+        if (save && !banner.classList.contains('acc-style-5')) {
+          save.hidden = !banner.querySelector('.acc-options input:checked:not(:disabled)');
+        }
+      }
+    });
+
     document.addEventListener("click", function (event) {
       var target = event.target;
 
       if (!target) {
+        return;
+      }
+
+      var banner = document.getElementById(cookieConsentId);
+      if (banner && target === banner.querySelector('.acc-save')) {
+        event.preventDefault();
+        _savePreferencesClick(banner.querySelector('.acc-options'));
         return;
       }
 
@@ -779,7 +877,7 @@
       if (target.id === savePreferencesLinkId) {
         event.preventDefault();
         event.stopPropagation();
-        _savePreferencesClick();
+        _savePreferencesClick(document.getElementById(preferencesModalId));
         return;
       }
 
@@ -848,6 +946,15 @@
       _savePreferences(preferences, "save_selection");
       _removeCookieConsent();
       _closePreferencesModal();
+    };
+    exports.showBanner = function (banner) {
+      showCookieConsentBar(
+        banner.notice, banner.accept, banner.policy, banner.href, banner.target,
+        banner.reject, banner.customize, banner.cancel, banner.rejectAll,
+        banner.acceptSelection, banner.acceptAll, banner.title, '#', banner.categories,
+        banner.consentMode, banner.version, banner.logEnabled, banner.logUrl,
+        banner.logToken, banner.layout
+      );
     };
     exports.showCookieConsentBar = showCookieConsentBar;
     exports.showCookieConsentDialog = showCookieConsentDialog;

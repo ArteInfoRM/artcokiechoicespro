@@ -7,7 +7,7 @@
  *  @author    Arte e Informatica <shop@tecnoacquisti.com>
  *  @copyright 2009-2026 Arte e Informatica
  *  @license   One Paid Licence By WebSite Using This Module. No Rent. No Sell. No Share.
- *  @version   1.7.1
+ *  @version   1.8.0
  */
 use Tecnoacquisti\CookieChoices\LocalGoogleFonts;
 
@@ -17,11 +17,14 @@ if (!defined('_PS_VERSION_')) {
 
 class ArtCokiechoicespro extends Module
 {
+    const BANNER_STYLES = ['1', '2', '3', '4', '5', '6'];
+    const BANNER_POSITIONS = ['top', 'bottom', 'center', 'bottom-left', 'bottom-right'];
+
     public function __construct()
     {
         $this->name = 'artcokiechoicespro';
         $this->tab = 'front_office_features';
-        $this->version = '1.7.1';
+        $this->version = '1.8.0';
         $this->author = 'Tecnoacquisti.com';
         $this->need_instance = 0;
 
@@ -625,6 +628,42 @@ class ArtCokiechoicespro extends Module
         return true;
     }
 
+    private function bannerColours($submitted = false)
+    {
+        $colours = [
+            'BANNER' => '#000000',
+            'TEXT' => '#ffffff',
+            'SHADOW' => '#000000',
+            'BUTTON' => '#f77002',
+            'BTEXT' => '#ffffff',
+        ];
+        foreach (array_keys($colours) as $key) {
+            $name = 'ARTCOKIECHOICESPRO_' . $key . '_COLOR';
+            $value = $submitted ? Tools::getValue($name) : Configuration::get($name);
+            if (is_string($value) && preg_match('/^#(?:[a-f0-9]{3}|[a-f0-9]{6})$/iD', $value)) {
+                $colours[$key] = $value;
+            } elseif ($submitted) {
+                return false;
+            }
+        }
+
+        return $colours;
+    }
+
+    /** Use the classic layout for existing shops and unknown stored values. */
+    private function bannerStyle()
+    {
+        $style = Configuration::get('ARTCOKIECHOICESPRO_BANNER_STYLE');
+
+        return in_array($style, self::BANNER_STYLES, true) ? $style : '1';
+    }
+
+    /** Normalize legacy entity-encoded labels before handing them to textContent. */
+    private function bannerPlainText($text)
+    {
+        return html_entity_decode((string) $text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    }
+
     private function bannerTexts()
     {
         $texts = [];
@@ -780,6 +819,7 @@ class ArtCokiechoicespro extends Module
             && Configuration::updateValue(Tools::strtoupper($this->name) . '_CUSTOMIZE', $artcookies_customize)
             && Configuration::updateValue(Tools::strtoupper($this->name) . '_SAVE_PREFS', $artcookies_save_preferences)
             && Configuration::updateValue(Tools::strtoupper($this->name) . '_TARGET', '_self')
+            && Configuration::updateValue('ARTCOKIECHOICESPRO_BANNER_STYLE', '1')
             && Configuration::updateValue(Tools::strtoupper($this->name) . '_POSITION', 'bottom')
             && Configuration::updateValue(Tools::strtoupper($this->name) . '_REVOKE', '0')
             && Configuration::updateValue(Tools::strtoupper($this->name) . '_SEO_PROTECTION', '1')
@@ -831,6 +871,7 @@ class ArtCokiechoicespro extends Module
         Configuration::deleteByName(Tools::strtoupper($this->name) . '_TARGET');
         Configuration::deleteByName(Tools::strtoupper($this->name) . '_LOADKJS');
         Configuration::deleteByName(Tools::strtoupper($this->name) . '_COMPRESS');
+        Configuration::deleteByName('ARTCOKIECHOICESPRO_BANNER_STYLE');
         Configuration::deleteByName(Tools::strtoupper($this->name) . '_POSITION');
         Configuration::deleteByName(Tools::strtoupper($this->name) . '_DISABLE');
         Configuration::deleteByName(Tools::strtoupper($this->name) . '_REVOKE');
@@ -875,7 +916,17 @@ class ArtCokiechoicespro extends Module
         $useSsl = (bool) Configuration::get('PS_SSL_ENABLED_EVERYWHERE') || (bool) Configuration::get('PS_SSL_ENABLED');
         $shop_base_url = $this->context->link->getBaseLink((int) $this->context->shop->id, $useSsl);
 
-        if (Tools::isSubmit('submitAdv') && !$this->saveTrackingSettings()) {
+        $colours = Tools::isSubmit('submitAdv') ? $this->bannerColours(true) : [];
+        $bannerStyle = Tools::getValue('ARTCOKIECHOICESPRO_BANNER_STYLE', $this->bannerStyle());
+        if (Tools::isSubmit('submitAdv') && !in_array($bannerStyle, self::BANNER_STYLES, true)) {
+            $active_1 = '';
+            $active_2 = 'active';
+            $outputadv .= $this->displayError($this->l('Select a valid banner style.'));
+        } elseif ($colours === false) {
+            $active_1 = '';
+            $active_2 = 'active';
+            $outputadv .= $this->displayError($this->l('Choose valid banner colours.'));
+        } elseif (Tools::isSubmit('submitAdv') && !$this->saveTrackingSettings()) {
             $active_1 = '';
             $active_2 = 'active';
             $outputadv .= $this->displayError($this->l('Invalid tracking settings. Check the mode, GA4 ID and Analytics category.'));
@@ -885,12 +936,7 @@ class ArtCokiechoicespro extends Module
             $artcookies_url = [];
             $languages = Language::getLanguages(false);
             $artcookies_extactive = Tools::getValue('ARTCOKIECHOICESPRO_EXTACTIVE');
-            $artcookies_bcolor = Tools::getValue('ARTCOKIECHOICESPRO_BANNER_COLOR');
-            $artcookies_txtcolor = Tools::getValue('ARTCOKIECHOICESPRO_TEXT_COLOR');
-            $artcookies_cshadow = Tools::getValue('ARTCOKIECHOICESPRO_SHADOW_COLOR');
-            $artcookies_button = Tools::getValue('ARTCOKIECHOICESPRO_BUTTON_COLOR');
             $artcookies_shadow = Tools::getValue('ARTCOKIECHOICESPRO_SHADOW');
-            $artcookies_tbutton = Tools::getValue('ARTCOKIECHOICESPRO_BTEXT_COLOR');
             $artcookies_compress = Tools::getValue('ARTCOKIECHOICESPRO_COMPRESS');
             $artcookies_position = Tools::getValue('ARTCOKIECHOICESPRO_POSITION');
             $artcookies_disable = Tools::getValue('ARTCOKIECHOICESPRO_DISABLE');
@@ -898,7 +944,7 @@ class ArtCokiechoicespro extends Module
             $artcookies_seo_bots = $this->normalizeSeoBotList((string) Tools::getValue('ARTCOKIECHOICESPRO_SEO_BOTS'));
             $artcookies_auto_consent_version = (int) Tools::getValue('ARTCOKIECHOICESPRO_AUTO_CONSENT_VERSION');
 
-            if (!in_array($artcookies_position, ['top', 'bottom', 'center'], true)) {
+            if (!in_array($artcookies_position, self::BANNER_POSITIONS, true)) {
                 $artcookies_position = 'bottom';
             }
 
@@ -914,11 +960,10 @@ class ArtCokiechoicespro extends Module
 
             Configuration::updateValue('ARTCOKIECHOICESPRO_PRIVACY_EXT', $artcookies_url);
             Configuration::updateValue('ARTCOKIECHOICESPRO_EXTACTIVE', (int) $artcookies_extactive);
-            Configuration::updateValue('ARTCOKIECHOICESPRO_BANNER_COLOR', pSQL($artcookies_bcolor));
-            Configuration::updateValue('ARTCOKIECHOICESPRO_TEXT_COLOR', pSQL($artcookies_txtcolor));
-            Configuration::updateValue('ARTCOKIECHOICESPRO_SHADOW_COLOR', pSQL($artcookies_cshadow));
-            Configuration::updateValue('ARTCOKIECHOICESPRO_BUTTON_COLOR', pSQL($artcookies_button));
-            Configuration::updateValue('ARTCOKIECHOICESPRO_BTEXT_COLOR', pSQL($artcookies_tbutton));
+            foreach ($colours as $key => $colour) {
+                Configuration::updateValue('ARTCOKIECHOICESPRO_' . $key . '_COLOR', $colour);
+            }
+            Configuration::updateValue('ARTCOKIECHOICESPRO_BANNER_STYLE', $bannerStyle);
             Configuration::updateValue('ARTCOKIECHOICESPRO_POSITION', pSQL($artcookies_position));
             Configuration::updateValue('ARTCOKIECHOICESPRO_DISABLE', pSQL($artcookies_disable));
             Configuration::updateValue('ARTCOKIECHOICESPRO_SHADOW', (int) $artcookies_shadow);
@@ -1006,6 +1051,7 @@ class ArtCokiechoicespro extends Module
             'active_4' => $active_4,
             'basic_setting' => $basic_setting . $output,
             'advanced_setting' => $advanced_setting . $outputadv,
+            'acc_preview' => $this->previewSettings(),
             'consent_log_setting' => $consent_log_setting . $output_consent_log,
         ]);
 
@@ -1106,6 +1152,24 @@ class ArtCokiechoicespro extends Module
             'form' => [
                 'input' => [
                     [
+                        'type' => 'select',
+                        'label' => $this->l('Banner style'),
+                        'name' => 'ARTCOKIECHOICESPRO_BANNER_STYLE',
+                        'options' => [
+                            'query' => [
+                                ['id' => '1', 'name' => $this->l('Style 1 - Classic')],
+                                ['id' => '2', 'name' => $this->l('Style 2 - Checkboxes')],
+                                ['id' => '3', 'name' => $this->l('Style 3 - Switches')],
+                                ['id' => '4', 'name' => $this->l('Style 4 - Compact')],
+                                ['id' => '5', 'name' => $this->l('Style 5 - Accordion')],
+                                ['id' => '6', 'name' => $this->l('Style 6 - Floating card')],
+                            ],
+                            'id' => 'id',
+                            'name' => 'name',
+                        ],
+                        'desc' => $this->l('Colours, position and shadow apply to all styles. Accept and Reject use the same colours.'),
+                    ],
+                    [
                         'type' => 'color',
                         'label' => $this->l('Background colour'),
                         'name' => Tools::strtoupper($this->name) . '_BANNER_COLOR',
@@ -1126,6 +1190,8 @@ class ArtCokiechoicespro extends Module
                                 ['id' => 'top', 'name' => $this->l('top')],
                                 ['id' => 'bottom', 'name' => $this->l('bottom')],
                                 ['id' => 'center', 'name' => $this->l('center')],
+                                ['id' => 'bottom-left', 'name' => $this->l('Bottom left')],
+                                ['id' => 'bottom-right', 'name' => $this->l('Bottom right')],
                             ],
                             'id' => 'id',
                             'name' => 'name',
@@ -1275,6 +1341,7 @@ class ArtCokiechoicespro extends Module
         }
 
         return $tracking + [
+            'ARTCOKIECHOICESPRO_BANNER_STYLE' => $this->bannerStyle(),
             'ARTCOKIECHOICESPRO_EXTACTIVE' => Tools::getValue('ARTCOKIECHOICESPRO_EXTACTIVE', Configuration::get('ARTCOKIECHOICESPRO_EXTACTIVE')),
             'ARTCOKIECHOICESPRO_BANNER_COLOR' => Tools::getValue('ARTCOKIECHOICESPRO_BANNER_COLOR', Configuration::get('ARTCOKIECHOICESPRO_BANNER_COLOR')),
             'ARTCOKIECHOICESPRO_TEXT_COLOR' => Tools::getValue('ARTCOKIECHOICESPRO_TEXT_COLOR', Configuration::get('ARTCOKIECHOICESPRO_TEXT_COLOR')),
@@ -2118,9 +2185,7 @@ class ArtCokiechoicespro extends Module
         $categories[] = $this->buildCookieCategoryForFront('necessary', $id_lang, $category_defaults, true);
 
         foreach ($this->getCookieCategoryKeys() as $category_key) {
-            $active = $this->getCookieCategoryActiveValue($category_key);
-
-            if ($active !== 1) {
+            if ($category_key === 'other' || $this->getCookieCategoryActiveValue($category_key) !== 1) {
                 continue;
             }
 
@@ -2143,13 +2208,17 @@ class ArtCokiechoicespro extends Module
             ];
         }
 
+        if ($this->getCookieCategoryActiveValue('other') === 1) {
+            $categories[] = $this->buildCookieCategoryForFront('other', $id_lang, $category_defaults, false);
+        }
+
         return $categories;
     }
 
     protected function buildCookieCategoryForFront($category_key, $id_lang, $category_defaults, $required)
     {
         $config_key = Tools::strtoupper($category_key);
-        $english_defaults = $this->getDefaultCookieCategoryTexts();
+        $english_defaults = $category_defaults;
         $translated_label = $this->translateCookieCategoryText($category_key, 'label');
         $translated_description = $this->translateCookieCategoryText($category_key, 'description');
         $label = $this->getLocalizedConfigurationValue(
@@ -2163,8 +2232,15 @@ class ArtCokiechoicespro extends Module
             $translated_description
         );
 
-        if ($label === $english_defaults[$category_key]['label'] && $translated_label !== $english_defaults[$category_key]['label']) {
-            $label = $translated_label;
+        // Keep merchant labels and shorten only the built-in category names.
+        if ($label === $english_defaults[$category_key]['label'] || strcasecmp($label, $translated_label) === 0) {
+            $shortLabels = [
+                'functional' => $this->l('Functional'),
+                'analytics' => $this->l('Analytics'),
+                'performance' => $this->l('Performance'),
+                'marketing' => $this->l('Advertising'),
+            ];
+            $label = isset($shortLabels[$category_key]) ? $shortLabels[$category_key] : $translated_label;
         }
 
         if (
@@ -2276,12 +2352,21 @@ class ArtCokiechoicespro extends Module
         return $cms_options;
     }
 
-    public function cookiesBar()
+    private function previewSettings()
     {
-        if ($this->isSeoBotRequest()) {
-            return '';
+        $assets = [];
+        foreach (['css/artcookiechoicespro.css', 'js/cookiechoices-consentmode.js', 'js/banner-preview.js', 'css/banner-preview.css'] as $file) {
+            $assets[basename($file)] = $this->_path . 'views/' . $file . '?v=' . sha1_file(__DIR__ . '/views/' . $file);
         }
 
+        return [
+            'data' => base64_encode(json_encode($this->bannerData(true))),
+            'assets' => $assets,
+        ];
+    }
+
+    private function bannerData($preview)
+    {
         $active_lang = $this->context->language->id;
         $art_privacy_info = Configuration::get(Tools::strtoupper($this->name . '_TEXT'), $active_lang);
         $art_privacy_text_link = Configuration::get(Tools::strtoupper($this->name . '_LINKTXT'), $active_lang);
@@ -2299,9 +2384,9 @@ class ArtCokiechoicespro extends Module
         $art_target = Configuration::get(Tools::strtoupper($this->name . '_TARGET'));
         $art_consentmode = Configuration::get(Tools::strtoupper($this->name . '_CONSENTMODE'));
         $art_consent_version = $this->getConsentVersion();
-        $art_consent_log_enabled = $this->isConsentLogEnabled() ? 1 : 0;
-        $art_consent_log_url = $this->context->link->getModuleLink($this->name, 'consentlog', [], true);
-        $art_consent_log_token = $this->getConsentLogToken();
+        $art_consent_log_enabled = !$preview && $this->isConsentLogEnabled() ? 1 : 0;
+        $art_consent_log_url = $preview ? '' : $this->context->link->getModuleLink($this->name, 'consentlog', [], true);
+        $art_consent_log_token = $preview ? '' : $this->getConsentLogToken();
 
         $iso = Tools::strtolower((string) $this->context->language->iso_code);
         $interfaces = $this->getDefaultInterfaceTexts();
@@ -2314,41 +2399,82 @@ class ArtCokiechoicespro extends Module
         $art_customize_button_txt = $art_customize_button_txt ?: $defaults['customize'];
         $art_save_preferences_txt = $art_save_preferences_txt ?: $defaults['save_preferences'];
 
-        if ($art_extactive == 0) {
+        if ($preview) {
+            $art_privacy_link = '#';
+            $art_target = '_self';
+        } elseif ($art_extactive == 0) {
             $art_privacy_link = $this->context->link->getCMSLink((int) $art_privacy_cms);
         } else {
             $art_privacy_link = Configuration::get(Tools::strtoupper($this->name . '_PRIVACY_EXT'), $active_lang);
         }
 
-        $arturi = Tools::getHttpHost(true) . __PS_BASE_URI__;
-        $art_cookie_categories_json = json_encode($this->getCookieCategoriesForFront((int) $active_lang));
+        $style = $this->bannerStyle();
+        if (!$preview && $style === '2') {
+            $art_customize_button_txt = $this->l('Show details');
+        } elseif (!$preview && $style === '3') {
+            $art_customize_button_txt = $this->l('Find out more');
+        }
 
-        if ($art_cookie_categories_json === false) {
-            $art_cookie_categories_json = '[]';
+        $categories = $this->getCookieCategoriesForFront((int) $active_lang);
+        foreach ($categories as $index => $category) {
+            $categories[$index]['label'] = $this->bannerPlainText($category['label']);
+            $categories[$index]['description'] = $this->bannerPlainText($category['description']);
+        }
+
+        $position = Configuration::get('ARTCOKIECHOICESPRO_POSITION');
+        $layout = [
+            'style' => (int) $style,
+            'position' => in_array($position, self::BANNER_POSITIONS, true) ? $position : 'bottom',
+            'colours' => $this->bannerColours(),
+            'shadow' => (bool) Configuration::get('ARTCOKIECHOICESPRO_SHADOW'),
+            'title' => $this->bannerPlainText($this->l('This website uses cookies')),
+            'save' => $this->bannerPlainText($art_save_preferences_txt),
+        ];
+        if ($preview) {
+            $layout['preview'] = true;
+            $layout['details'] = $this->bannerPlainText($this->l('Show details'));
+            $layout['more'] = $this->bannerPlainText($this->l('Find out more'));
+        }
+
+        return [
+            'notice' => $this->bannerPlainText($art_privacy_info),
+            'accept' => $this->bannerPlainText($art_privacy_button),
+            'policy' => $this->bannerPlainText($art_privacy_text_link),
+            'href' => $art_privacy_link,
+            'target' => $art_target,
+            'reject' => $this->bannerPlainText($art_reject_button_txt),
+            'customize' => $this->bannerPlainText($art_customize_button_txt),
+            'cancel' => $this->bannerPlainText($art_cancel_preferences_txt),
+            'rejectAll' => $this->bannerPlainText($art_reject_all_txt),
+            'acceptSelection' => $this->bannerPlainText($art_accept_selection_txt),
+            'acceptAll' => $this->bannerPlainText($art_accept_all_txt),
+            'title' => $this->bannerPlainText($art_cookie_preferences_title),
+            'categories' => $categories,
+            'consentMode' => (int) $art_consentmode,
+            'version' => $art_consent_version,
+            'logEnabled' => $art_consent_log_enabled,
+            'logUrl' => $art_consent_log_url,
+            'logToken' => $art_consent_log_token,
+            'layout' => $layout,
+        ];
+    }
+
+    public function cookiesBar()
+    {
+        if ($this->isSeoBotRequest()) {
+            return '';
+        }
+
+        $arturi = Tools::getHttpHost(true) . __PS_BASE_URI__;
+        $banner = json_encode($this->bannerData(false));
+        if ($banner === false) {
+            return '';
         }
 
         $this->smarty->assign([
-            'art_module_version' => $this->version,
-            'art_privacy_info' => $art_privacy_info,
+            'art_module_version' => sha1_file(__DIR__ . '/views/js/cookiechoices-consentmode.js'),
             'arturi' => $arturi,
-            'art_privacy_link' => $art_privacy_link,
-            'art_privacy_button' => $art_privacy_button,
-            'art_target' => $art_target,
-            'art_consentmode' => (int) $art_consentmode,
-            'art_consent_version' => $art_consent_version,
-            'art_consent_log_enabled' => $art_consent_log_enabled,
-            'art_consent_log_url' => $art_consent_log_url,
-            'art_consent_log_token' => $art_consent_log_token,
-            'art_privacy_text_link' => $art_privacy_text_link,
-            'art_reject_button_txt' => $art_reject_button_txt,
-            'art_customize_button_txt' => $art_customize_button_txt,
-            'art_save_preferences_txt' => $art_save_preferences_txt,
-            'art_cancel_preferences_txt' => $art_cancel_preferences_txt,
-            'art_reject_all_txt' => $art_reject_all_txt,
-            'art_accept_selection_txt' => $art_accept_selection_txt,
-            'art_accept_all_txt' => $art_accept_all_txt,
-            'art_cookie_preferences_title' => $art_cookie_preferences_title,
-            'art_cookie_categories_base64' => base64_encode($art_cookie_categories_json),
+            'art_banner_base64' => base64_encode($banner),
         ]);
 
         return $this->display(__FILE__, 'artcookiechoices.tpl');
@@ -2360,18 +2486,7 @@ class ArtCokiechoicespro extends Module
             return '';
         }
 
-        if ($this->active) {
-            $this->context->controller->addCSS($this->_path . '/views/css/artcookiechoicespro.css', 'all');
-        }
-
         $arturi = Tools::getHttpHost(true) . __PS_BASE_URI__;
-        $artcookies_bcolor = Configuration::get(Tools::strtoupper($this->name . '_BANNER_COLOR'));
-        $artcookies_txtcolor = Configuration::get(Tools::strtoupper($this->name . '_TEXT_COLOR'));
-        $artcookies_cshadow = Configuration::get(Tools::strtoupper($this->name . '_SHADOW_COLOR'));
-        $artcookies_button = Configuration::get(Tools::strtoupper($this->name . '_BUTTON_COLOR'));
-        $artcookies_shadow = Configuration::get(Tools::strtoupper($this->name . '_SHADOW'));
-        $artcookies_tbutton = Configuration::get(Tools::strtoupper($this->name . '_BTEXT_COLOR'));
-        $artcookies_position = Configuration::get(Tools::strtoupper($this->name . '_POSITION'));
         $art_consentmode = (int) Configuration::get(Tools::strtoupper($this->name . '_CONSENTMODE'));
         $art_consent_version = $this->getConsentVersion();
         $settings = $this->trackingSettings();
@@ -2402,16 +2517,12 @@ class ArtCokiechoicespro extends Module
             $tracking['categories'][] = array_intersect_key($category, array_flip(['key', 'required', 'google', 'microsoft']));
         }
         $this->smarty->assign([
+            // Keep the banner stylesheet independent of stale theme CSS bundles.
+            'acc_banner_css' => $this->_path . 'views/css/artcookiechoicespro.css?v='
+                . sha1_file(__DIR__ . '/views/css/artcookiechoicespro.css'),
             'acc_local_fonts' => $this->localFontUrl(),
             'art_tracking' => base64_encode(json_encode($tracking)),
-            'artcookies_bcolor' => $artcookies_bcolor,
-            'artcookies_shadow' => $artcookies_shadow,
-            'artcookies_cshadow' => $artcookies_cshadow,
-            'artcookies_txtcolor' => $artcookies_txtcolor,
-            'artcookies_button' => $artcookies_button,
             'arturi' => pSQL($arturi),
-            'artcookies_tbutton' => $artcookies_tbutton,
-            'artcookies_position' => $artcookies_position,
         ]);
 
         return $this->display(__FILE__, 'artcookiesheader.tpl');

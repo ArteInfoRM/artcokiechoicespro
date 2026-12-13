@@ -75,6 +75,25 @@ Use separate links for Material Icons and text fonts. Review mixed stylesheets, 
 Release ZIP files are built from Git tags and use the `artcokiechoicespro/`
 archive prefix, so the module extracts into the expected directory name.
 
+## Banner styles
+
+Choose **Advanced → Banner style** to change the layout.
+
+- **Style 1** keeps the classic banner. This remains the default for existing and new shops.
+- **Style 2** displays a grid of checkboxes. Necessary cookies are centered above the grid of optional categories. **Show details** opens the preferences dialog.
+- **Style 3** displays switches. **Find out more** opens the same dialog.
+- **Style 4** uses a compact bar with the notice and actions side by side when space allows. **Customize** opens the preferences dialog.
+- **Style 5** shows an accordion. Expand a category to read its description independently of its switch. **Save preferences** confirms the current selection.
+- **Style 6** uses a floating card with **Customize** below the two decision buttons. Choose **Bottom left** or **Bottom right** to anchor it in a corner.
+
+All styles use the background, text, position, shadow and button settings in **Advanced**. Accept and Reject share the same button and text colours. Styles 2, 3 and 5 show the enabled categories when optional cookies are available. Necessary cookies stay selected. The banner and preferences dialog use compact default labels and place Other cookies last when enabled. Custom category names are preserved. In styles 2 and 3, selecting an optional category reveals **Save preferences**. Opening the dialog carries over pending choices. Visitors can cancel the dialog without losing their banner selections.
+
+### Preview the banner
+
+In **Advanced**, click **Preview banner** below the style selector. The preview uses the current form values for style, colours, position and shadow, together with the saved notice and categories. Switch between desktop and mobile to check the layout. Changing the style in the preview also updates the form. Save the settings to publish the change.
+
+The preview runs in an isolated frame without shop theme styles, tracking or consent storage. **Show again** restores the banner after a decision. The policy link stays inside the preview.
+
 ## Cookie Preferences
 
 The customize button opens a dedicated preferences popup. Its footer includes:
@@ -262,6 +281,8 @@ defaults in the header, and Google requires those defaults to run before any tag
 reads consent state.
 
 ## Release Notes
+
+Version `1.8.0` adds five layouts alongside the classic banner and an interactive preview in Advanced settings. Existing shops retain the classic layout until you select another one. Clear the PrestaShop cache after upgrading and check any theme overrides of the banner templates.
 
 Version `1.7.1` adds Tec Theme font reuse and fixes saving disabled switches and restoring the video player after consent.
 

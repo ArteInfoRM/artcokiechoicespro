@@ -168,6 +168,20 @@
 <li>Configure banner copy, button labels, privacy link, categories and consent mode.</li>
 </ol>
 <p>Release ZIP files are built from Git tags and use the <code>artcokiechoicespro/</code> archive prefix, so the module extracts into the expected directory name.</p>
+<h2>Banner styles</h2>
+<p>Choose <strong>Advanced → Banner style</strong> to change the layout.</p>
+<ul>
+<li><strong>Style 1</strong> keeps the classic banner. This remains the default for existing and new shops.</li>
+<li><strong>Style 2</strong> displays a grid of checkboxes. Necessary cookies are centered above the grid of optional categories. <strong>Show details</strong> opens the preferences dialog.</li>
+<li><strong>Style 3</strong> displays switches. <strong>Find out more</strong> opens the same dialog.</li>
+<li><strong>Style 4</strong> uses a compact bar with the notice and actions side by side when space allows. <strong>Customize</strong> opens the preferences dialog.</li>
+<li><strong>Style 5</strong> shows an accordion. Expand a category to read its description independently of its switch. <strong>Save preferences</strong> confirms the current selection.</li>
+<li><strong>Style 6</strong> uses a floating card with <strong>Customize</strong> below the two decision buttons. Choose <strong>Bottom left</strong> or <strong>Bottom right</strong> to anchor it in a corner.</li>
+</ul>
+<p>All styles use the background, text, position, shadow and button settings in <strong>Advanced</strong>. Accept and Reject share the same button and text colours. Styles 2, 3 and 5 show the enabled categories when optional cookies are available. Necessary cookies stay selected. The banner and preferences dialog use compact default labels and place Other cookies last when enabled. Custom category names are preserved. In styles 2 and 3, selecting an optional category reveals <strong>Save preferences</strong>. Opening the dialog carries over pending choices. Visitors can cancel the dialog without losing their banner selections.</p>
+<h3>Preview the banner</h3>
+<p>In <strong>Advanced</strong>, click <strong>Preview banner</strong> below the style selector. The preview uses the current form values for style, colours, position and shadow, together with the saved notice and categories. Switch between desktop and mobile to check the layout. Changing the style in the preview also updates the form. Save the settings to publish the change.</p>
+<p>The preview runs in an isolated frame without shop theme styles, tracking or consent storage. <strong>Show again</strong> restores the banner after a decision. The policy link stays inside the preview.</p>
 <h2>Cookie Preferences</h2>
 <p>The customize button opens a dedicated preferences popup. Its footer includes:</p>
 <ul>
@@ -271,6 +285,7 @@ Pinterestbot</code></pre>
 <p>Microsoft UET <code>ad_storage</code> is mapped to the advertising category.</p>
 <p>For Google Tag Assistant validation, keep Art Cookie Choices Pro before any GA4, Google Tag Manager, Google Ads or Conversion Linker module in the PrestaShop <code>displayHeader</code> hook order. The module sets Consent Mode defaults in the header, and Google requires those defaults to run before any tag reads consent state.</p>
 <h2>Release Notes</h2>
+<p>Version <code>1.8.0</code> adds five layouts alongside the classic banner and an interactive preview in Advanced settings. Existing shops retain the classic layout until you select another one. Clear the PrestaShop cache after upgrading and check any theme overrides of the banner templates.</p>
 <p>Version <code>1.7.1</code> adds Tec Theme font reuse and fixes saving disabled switches and restoring the video player after consent.</p>
 <p>Version <code>1.7.0</code> adds independent consent for embedded media and external fonts, local Google Fonts caching, configurable GA4 and Matomo tracking, and selective cookie cleanup. Tracking controls are now in Advanced settings. Run the native module upgrade to register the output hook and clear page and asset caches. Review the <a href="CHANGELOG.md">changelog</a> for all changes.</p>
 <h2>Support</h2>
