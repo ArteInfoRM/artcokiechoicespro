@@ -17,9 +17,6 @@ if (!defined('_PS_VERSION_')) {
 
 class ArtCokiechoicespro extends Module
 {
-    const BANNER_STYLES = ['1', '2', '3', '4', '5', '6'];
-    const BANNER_POSITIONS = ['top', 'bottom', 'center', 'bottom-left', 'bottom-right'];
-
     public function __construct()
     {
         $this->name = 'artcokiechoicespro';
@@ -650,12 +647,22 @@ class ArtCokiechoicespro extends Module
         return $colours;
     }
 
+    private function bannerStyles()
+    {
+        return ['1', '2', '3', '4', '5', '6'];
+    }
+
+    private function bannerPositions()
+    {
+        return ['top', 'bottom', 'center', 'bottom-left', 'bottom-right'];
+    }
+
     /** Use the classic layout for existing shops and unknown stored values. */
     private function bannerStyle()
     {
         $style = Configuration::get('ARTCOKIECHOICESPRO_BANNER_STYLE');
 
-        return in_array($style, self::BANNER_STYLES, true) ? $style : '1';
+        return in_array($style, $this->bannerStyles(), true) ? $style : '1';
     }
 
     /** Normalize legacy entity-encoded labels before handing them to textContent. */
@@ -918,7 +925,7 @@ class ArtCokiechoicespro extends Module
 
         $colours = Tools::isSubmit('submitAdv') ? $this->bannerColours(true) : [];
         $bannerStyle = Tools::getValue('ARTCOKIECHOICESPRO_BANNER_STYLE', $this->bannerStyle());
-        if (Tools::isSubmit('submitAdv') && !in_array($bannerStyle, self::BANNER_STYLES, true)) {
+        if (Tools::isSubmit('submitAdv') && !in_array($bannerStyle, $this->bannerStyles(), true)) {
             $active_1 = '';
             $active_2 = 'active';
             $outputadv .= $this->displayError($this->l('Select a valid banner style.'));
@@ -944,7 +951,7 @@ class ArtCokiechoicespro extends Module
             $artcookies_seo_bots = $this->normalizeSeoBotList((string) Tools::getValue('ARTCOKIECHOICESPRO_SEO_BOTS'));
             $artcookies_auto_consent_version = (int) Tools::getValue('ARTCOKIECHOICESPRO_AUTO_CONSENT_VERSION');
 
-            if (!in_array($artcookies_position, self::BANNER_POSITIONS, true)) {
+            if (!in_array($artcookies_position, $this->bannerPositions(), true)) {
                 $artcookies_position = 'bottom';
             }
 
@@ -2424,7 +2431,7 @@ class ArtCokiechoicespro extends Module
         $position = Configuration::get('ARTCOKIECHOICESPRO_POSITION');
         $layout = [
             'style' => (int) $style,
-            'position' => in_array($position, self::BANNER_POSITIONS, true) ? $position : 'bottom',
+            'position' => in_array($position, $this->bannerPositions(), true) ? $position : 'bottom',
             'colours' => $this->bannerColours(),
             'shadow' => (bool) Configuration::get('ARTCOKIECHOICESPRO_SHADOW'),
             'title' => $this->bannerPlainText($this->l('This website uses cookies')),
