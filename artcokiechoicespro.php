@@ -7,7 +7,7 @@
  *  @author    Arte e Informatica <shop@tecnoacquisti.com>
  *  @copyright 2009-2026 Arte e Informatica
  *  @license   One Paid Licence By WebSite Using This Module. No Rent. No Sell. No Share.
- *  @version   1.8.0
+ *  @version   1.8.1
  */
 use Tecnoacquisti\CookieChoices\LocalGoogleFonts;
 
@@ -21,7 +21,7 @@ class ArtCokiechoicespro extends Module
     {
         $this->name = 'artcokiechoicespro';
         $this->tab = 'front_office_features';
-        $this->version = '1.8.0';
+        $this->version = '1.8.1';
         $this->author = 'Tecnoacquisti.com';
         $this->need_instance = 0;
 
@@ -625,6 +625,11 @@ class ArtCokiechoicespro extends Module
         return true;
     }
 
+    private function isBannerColour($value)
+    {
+        return is_string($value) && preg_match('/^#(?:[a-f0-9]{3}|[a-f0-9]{6})$/iD', $value);
+    }
+
     private function bannerColours($submitted = false)
     {
         $colours = [
@@ -637,7 +642,7 @@ class ArtCokiechoicespro extends Module
         foreach (array_keys($colours) as $key) {
             $name = 'ARTCOKIECHOICESPRO_' . $key . '_COLOR';
             $value = $submitted ? Tools::getValue($name) : Configuration::get($name);
-            if (is_string($value) && preg_match('/^#(?:[a-f0-9]{3}|[a-f0-9]{6})$/iD', $value)) {
+            if ($this->isBannerColour($value)) {
                 $colours[$key] = $value;
             } elseif ($submitted) {
                 return false;
@@ -1347,15 +1352,18 @@ class ArtCokiechoicespro extends Module
             $tracking['ARTCOKIECHOICESPRO_' . $key] = $value;
         }
 
-        return $tracking + [
+        // Legacy shops can have empty colours. Show the same defaults as the live banner.
+        $colours = [];
+        foreach ($this->bannerColours() as $key => $colour) {
+            $name = 'ARTCOKIECHOICESPRO_' . $key . '_COLOR';
+            $value = Tools::getValue($name);
+            $colours[$name] = $this->isBannerColour($value) ? $value : $colour;
+        }
+
+        return $tracking + $colours + [
             'ARTCOKIECHOICESPRO_BANNER_STYLE' => $this->bannerStyle(),
             'ARTCOKIECHOICESPRO_EXTACTIVE' => Tools::getValue('ARTCOKIECHOICESPRO_EXTACTIVE', Configuration::get('ARTCOKIECHOICESPRO_EXTACTIVE')),
-            'ARTCOKIECHOICESPRO_BANNER_COLOR' => Tools::getValue('ARTCOKIECHOICESPRO_BANNER_COLOR', Configuration::get('ARTCOKIECHOICESPRO_BANNER_COLOR')),
-            'ARTCOKIECHOICESPRO_TEXT_COLOR' => Tools::getValue('ARTCOKIECHOICESPRO_TEXT_COLOR', Configuration::get('ARTCOKIECHOICESPRO_TEXT_COLOR')),
             'ARTCOKIECHOICESPRO_SHADOW' => Tools::getValue('ARTCOKIECHOICESPRO_SHADOW', Configuration::get('ARTCOKIECHOICESPRO_SHADOW')),
-            'ARTCOKIECHOICESPRO_SHADOW_COLOR' => Tools::getValue('ARTCOKIECHOICESPRO_SHADOW_COLOR', Configuration::get('ARTCOKIECHOICESPRO_SHADOW_COLOR')),
-            'ARTCOKIECHOICESPRO_BUTTON_COLOR' => Tools::getValue('ARTCOKIECHOICESPRO_BUTTON_COLOR', Configuration::get('ARTCOKIECHOICESPRO_BUTTON_COLOR')),
-            'ARTCOKIECHOICESPRO_BTEXT_COLOR' => Tools::getValue('ARTCOKIECHOICESPRO_BTEXT_COLOR', Configuration::get('ARTCOKIECHOICESPRO_BTEXT_COLOR')),
             'ARTCOKIECHOICESPRO_COMPRESS' => Tools::getValue('ARTCOKIECHOICESPRO_COMPRESS', Configuration::get('ARTCOKIECHOICESPRO_COMPRESS')),
             'ARTCOKIECHOICESPRO_POSITION' => Tools::getValue('ARTCOKIECHOICESPRO_POSITION', Configuration::get('ARTCOKIECHOICESPRO_POSITION')),
             'ARTCOKIECHOICESPRO_DISABLE' => Tools::getValue('ARTCOKIECHOICESPRO_DISABLE', Configuration::get('ARTCOKIECHOICESPRO_DISABLE')),
@@ -1775,43 +1783,43 @@ class ArtCokiechoicespro extends Module
         return [
             'en' => [
                 'privacy_link' => 'Read the cookie policy',
-                'reject' => 'Reject',
-                'accept' => 'Accept',
+                'reject' => 'Reject all',
+                'accept' => 'Accept all',
                 'customize' => 'Customize',
                 'save_preferences' => 'Save preferences',
             ],
             'it' => [
                 'privacy_link' => 'Leggi la cookie policy',
-                'reject' => 'Rifiuta',
-                'accept' => 'Accetta',
+                'reject' => 'Rifiuta tutto',
+                'accept' => 'Accetta tutto',
                 'customize' => 'Personalizza',
                 'save_preferences' => 'Salva preferenze',
             ],
             'es' => [
                 'privacy_link' => 'Leer la política de cookies',
-                'reject' => 'Rechazar',
-                'accept' => 'Aceptar',
+                'reject' => 'Rechazar todo',
+                'accept' => 'Aceptar todo',
                 'customize' => 'Personalizar',
                 'save_preferences' => 'Guardar preferencias',
             ],
             'fr' => [
                 'privacy_link' => 'Lire la politique relative aux cookies',
-                'reject' => 'Refuser',
-                'accept' => 'Accepter',
+                'reject' => 'Tout refuser',
+                'accept' => 'Tout accepter',
                 'customize' => 'Personnaliser',
                 'save_preferences' => 'Enregistrer les préférences',
             ],
             'pl' => [
                 'privacy_link' => 'Przeczytaj politykę plików cookie',
-                'reject' => 'Odrzuć',
-                'accept' => 'Akceptuj',
+                'reject' => 'Odrzuć wszystko',
+                'accept' => 'Akceptuj wszystko',
                 'customize' => 'Dostosuj',
                 'save_preferences' => 'Zapisz preferencje',
             ],
             'de' => [
                 'privacy_link' => 'Cookie-Richtlinie lesen',
-                'reject' => 'Ablehnen',
-                'accept' => 'Akzeptieren',
+                'reject' => 'Alle ablehnen',
+                'accept' => 'Alle akzeptieren',
                 'customize' => 'Anpassen',
                 'save_preferences' => 'Einstellungen speichern',
             ],

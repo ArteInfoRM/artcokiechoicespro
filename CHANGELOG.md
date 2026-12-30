@@ -3,6 +3,14 @@ All notable changes to this project are documented below.
 
 ---
 
+## [1.8.1] - 2026-12-30
+
+- Show the same fallback colors in the settings form and the live banner when saved color values are missing or invalid.
+- Use “Accept all” and “Reject all” in six languages on new installations. Existing shops keep their saved labels.
+- Explain how visitors can accept all categories, reject optional cookies or save a selection.
+
+Supported versions are PrestaShop 1.7.8.x / 8.x / 9.x.
+
 ## [1.8.0] - 2026-12-13
 
 - Add compact, accordion and floating card layouts, plus bottom-left and bottom-right positions.

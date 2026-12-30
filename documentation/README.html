@@ -115,7 +115,7 @@
     <div class="generated-note">Generated from the Markdown source included with the module.</div>
 <h1>Art Cookie Choices Pro</h1>
 <p>Art Cookie Choices Pro is a PrestaShop module by Tecnoacquisti.com / Arte e Informatica for managing a GDPR-oriented cookie banner with granular consent preferences.</p>
-<p>The module is designed for PrestaShop 1.7, 8 and 9, including both Classic and Hummingbird-based themes. It supports Google Consent Mode v2 and Microsoft UET Consent Mode without requiring core overrides.</p>
+<p>The module is designed for PrestaShop 1.7.8.x / 8.x / 9.x, including both Classic and Hummingbird-based themes. It supports Google Consent Mode v2 and Microsoft UET Consent Mode without requiring core overrides.</p>
 <h2>Preventive blocking</h2>
 <p>Run the native module upgrade to register actionOutputHTMLBefore. Clear compiled templates, combined assets and page caches. Open <strong>Preventive blocking</strong> and enable the iframe services that should wait for consent. YouTube (including youtube-nocookie), Vimeo, Google Maps, Facebook, Instagram, TikTok and Spotify are enabled by default. To include another provider, enable custom domains and enter exact hostnames separated by commas. Include each subdomain separately.</p>
 <p>Customize the title, message and both button labels for each shop language. Use {service} to identify the provider. Keep the consent button explicit. It authorizes <strong>all enabled external media</strong> without changing analytics or advertising choices. Visitors can also open preferences, reject or withdraw consent. Withdrawal unloads the affected players and cannot undo earlier requests. A previously saved selection without the media permission leaves media blocked.</p>
@@ -159,7 +159,7 @@
 <li>Theme-friendly markup and CSS, with a native account-page tile layout.</li>
 </ul>
 <h2>Compatibility</h2>
-<table><thead><tr><th>PrestaShop version</th><th>Status</th></tr></thead><tbody><tr><td>1.7.x</td><td>Supported</td></tr><tr><td>8.x</td><td>Supported</td></tr><tr><td>9.x</td><td>Supported</td></tr><tr><td>1.6.x</td><td>Not supported</td></tr></tbody></table>
+<table><thead><tr><th>PrestaShop version</th><th>Status</th></tr></thead><tbody><tr><td>1.7.8.x</td><td>Supported</td></tr><tr><td>8.x</td><td>Supported</td></tr><tr><td>9.x</td><td>Supported</td></tr><tr><td>1.6.x</td><td>Not supported</td></tr></tbody></table>
 <h2>Installation</h2>
 <ol>
 <li>Download the release ZIP package.</li>
@@ -183,6 +183,9 @@
 <p>In <strong>Advanced</strong>, click <strong>Preview banner</strong> below the style selector. The preview uses the current form values for style, colours, position and shadow, together with the saved notice and categories. Switch between desktop and mobile to check the layout. Changing the style in the preview also updates the form. Save the settings to publish the change.</p>
 <p>The preview runs in an isolated frame without shop theme styles, tracking or consent storage. <strong>Show again</strong> restores the banner after a decision. The policy link stays inside the preview.</p>
 <h2>Cookie Preferences</h2>
+<p>On the first visit, only necessary cookies are selected. Optional categories start unchecked because consent requires an active choice. Preselected boxes could make an untouched setting look like permission. The same rule applies when a visitor needs to make a new choice.</p>
+<p><strong>Accept all</strong> allows every available optional category, including those shown unchecked. <strong>Reject all</strong> keeps only necessary cookies. To allow just analytics, for example, select Analytics and save the selection. Changing a checkbox alone does not save consent.</p>
+<p>New installations use these button labels in each supported language. Existing shops keep their saved labels. To adopt the new wording, edit the accept and reject button texts for each language in the module settings.</p>
 <p>The customize button opens a dedicated preferences popup. Its footer includes:</p>
 <ul>
 <li>Cancel: discards unsaved changes and closes the popup.</li>

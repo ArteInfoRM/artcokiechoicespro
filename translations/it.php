@@ -85,9 +85,9 @@ $_MODULE['<{artcokiechoicespro}prestashop>artcokiechoicespro_168b1ca1e67a20ed1c9
 $_MODULE['<{artcokiechoicespro}prestashop>artcokiechoicespro_78dea3ae91d83ce2f458d221116af485'] = 'Consenti ai clienti di gestire il consenso per cookie non categorizzati o personalizzati';
 $_MODULE['<{artcokiechoicespro}prestashop>artcokiechoicespro_a1d42a33fb4d9c511eccd227ea73189a'] = 'Seleziona CMS';
 $_MODULE['<{artcokiechoicespro}prestashop>artcokiechoicespro_ea4788705e6873b424c65e91c2846b19'] = 'Annulla';
-$_MODULE['<{artcokiechoicespro}prestashop>artcokiechoicespro_a50239593db1c9df6d42238d7c9cc1b1'] = 'Rifiuta tutti';
+$_MODULE['<{artcokiechoicespro}prestashop>artcokiechoicespro_a50239593db1c9df6d42238d7c9cc1b1'] = 'Rifiuta tutto';
 $_MODULE['<{artcokiechoicespro}prestashop>artcokiechoicespro_48370f4569986eaa67d94a3f6e013b49'] = 'Accetta la selezione';
-$_MODULE['<{artcokiechoicespro}prestashop>artcokiechoicespro_3d0238bf1643e39636b1f5040af3bf6f'] = 'Accetta tutti';
+$_MODULE['<{artcokiechoicespro}prestashop>artcokiechoicespro_3d0238bf1643e39636b1f5040af3bf6f'] = 'Accetta tutto';
 $_MODULE['<{artcokiechoicespro}prestashop>artcokiechoicespro_4ce38cf74abed60ab71a57ce21ab464b'] = 'Preferenze dei cookie';
 $_MODULE['<{artcokiechoicespro}prestashop>artcokiechoicespro_84c865feb1f68b64036f60612ec0927d'] = 'Cookie Necessari';
 $_MODULE['<{artcokiechoicespro}prestashop>artcokiechoicespro_a17e99f0ed9bae980ceeeabc2420c0f4'] = 'Necessari per il funzionamento del negozio e non disattivabili.';
@@ -190,8 +190,8 @@ $_MODULE['<{artcokiechoicespro}prestashop>documentation_43ebb3c00b17496f6dc96131
 $_MODULE['<{artcokiechoicespro}prestashop>documentation_d4090b072a5bc178b14324a30ee81413'] = 'Svuota la cache del negozio e apri una finestra in incognito. Negli strumenti per sviluppatori controlla richieste e cookie prima della scelta, dopo il rifiuto, dopo il consenso a una sola categoria e dopo la revoca. Ricarica la pagina a ogni passaggio.';
 $_MODULE['<{artcokiechoicespro}prestashop>artcokiechoicespro_2b295a5b955db07d4c633a30c7aef6fe'] = 'Gestisci le preferenze dei cookie, il consenso al tracciamento e il blocco preventivo di contenuti incorporati e font esterni.';
 $_MODULE['<{artcokiechoicespro}prestashop>allert_2fcb122c9de66197a45113960c1c98ac'] = 'Questo modulo è pensato per assistere gli utenti nel processo di adeguamento ai regolamenti europei. La semplice installazione non garantisce in nessun caso la conformità dei siti ai nuovi obblighi imposti dal GDPR e relative normative.';
-$_MODULE['<{artcokiechoicespro}prestashop>consent-export_3d0238bf1643e39636b1f5040af3bf6f'] = 'Accetta tutti';
-$_MODULE['<{artcokiechoicespro}prestashop>consent-export_a50239593db1c9df6d42238d7c9cc1b1'] = 'Rifiuta tutti';
+$_MODULE['<{artcokiechoicespro}prestashop>consent-export_3d0238bf1643e39636b1f5040af3bf6f'] = 'Accetta tutto';
+$_MODULE['<{artcokiechoicespro}prestashop>consent-export_a50239593db1c9df6d42238d7c9cc1b1'] = 'Rifiuta tutto';
 $_MODULE['<{artcokiechoicespro}prestashop>consent-export_48370f4569986eaa67d94a3f6e013b49'] = 'Accetta la selezione';
 $_MODULE['<{artcokiechoicespro}prestashop>artcokiechoicespro_c224d64daec30a7469fcadeeb7a40658'] = 'Controlla il testo del banner e le etichette dei pulsanti in tutte le lingue.';
 $_MODULE['<{artcokiechoicespro}prestashop>artcokiechoicespro_7e0d41b75ae1247cd05566a5e8f76169'] = 'Tec Theme gestisce i font locali di questo negozio. La cache locale riutilizza le varianti corrispondenti. Se necessario, mantieni il blocco preventivo per gli altri font esterni.';

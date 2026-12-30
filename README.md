@@ -4,7 +4,7 @@ Art Cookie Choices Pro is a PrestaShop module by Tecnoacquisti.com / Arte e
 Informatica for managing a GDPR-oriented cookie banner with granular consent
 preferences.
 
-The module is designed for PrestaShop 1.7, 8 and 9, including both Classic and
+The module is designed for PrestaShop 1.7.8.x / 8.x / 9.x, including both Classic and
 Hummingbird-based themes. It supports Google Consent Mode v2 and Microsoft UET
 Consent Mode without requiring core overrides.
 
@@ -60,7 +60,7 @@ Use separate links for Material Icons and text fonts. Review mixed stylesheets, 
 
 | PrestaShop version | Status |
 | --- | --- |
-| 1.7.x | Supported |
+| 1.7.8.x | Supported |
 | 8.x | Supported |
 | 9.x | Supported |
 | 1.6.x | Not supported |
@@ -95,6 +95,20 @@ In **Advanced**, click **Preview banner** below the style selector. The preview 
 The preview runs in an isolated frame without shop theme styles, tracking or consent storage. **Show again** restores the banner after a decision. The policy link stays inside the preview.
 
 ## Cookie Preferences
+
+On the first visit, only necessary cookies are selected. Optional categories
+start unchecked because consent requires an active choice. Preselected boxes
+could make an untouched setting look like permission. The same rule applies
+when a visitor needs to make a new choice.
+
+**Accept all** allows every available optional category, including those
+shown unchecked. **Reject all** keeps only necessary cookies. To allow just
+analytics, for example, select Analytics and save the selection. Changing a
+checkbox alone does not save consent.
+
+New installations use these button labels in each supported language.
+Existing shops keep their saved labels. To adopt the new wording, edit the
+accept and reject button texts for each language in the module settings.
 
 The customize button opens a dedicated preferences popup. Its footer includes:
 
