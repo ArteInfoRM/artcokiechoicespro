@@ -222,3 +222,6 @@ $_MODULE['<{artcokiechoicespro}prestashop>banner-preview_87d17f4624a514e81dc7c8e
 $_MODULE['<{artcokiechoicespro}prestashop>banner-preview_b98e83179be4b48e8a7373a1e6e856ef'] = 'Erneut anzeigen';
 $_MODULE['<{artcokiechoicespro}prestashop>banner-preview_d3d2e617335f08df83599665eef8a418'] = 'Schließen';
 $_MODULE['<{artcokiechoicespro}prestashop>banner-preview_f3b134b92f875bac5905c700b1084396'] = 'Die Vorschau verwendet das aktuelle Design und gespeicherte Inhalte. Die Einwilligung wird nicht gespeichert.';
+$_MODULE['<{artcokiechoicespro}prestashop>artcokiechoicespro_88250aac16688bd822a9fb840e3467d2'] = 'Kompatibilität mit angepassten Themes (experimentell)';
+$_MODULE['<{artcokiechoicespro}prestashop>artcokiechoicespro_9f8c5ad4345078058b960704623163b1'] = 'Nur aktivieren, wenn das Theme oder der Page Builder displayFooter auslässt. Das Banner verwendet dann displayBeforeBodyClosingTag.';
+$_MODULE['<{artcokiechoicespro}prestashop>artcokiechoicespro_23abcf9ccda4f96eb20ad982c54bfb30'] = 'Wählen Sie eine gültige Einstellung für angepasste Themes.';

@@ -222,3 +222,6 @@ $_MODULE['<{artcokiechoicespro}prestashop>banner-preview_87d17f4624a514e81dc7c8e
 $_MODULE['<{artcokiechoicespro}prestashop>banner-preview_b98e83179be4b48e8a7373a1e6e856ef'] = 'Mostra di nuovo';
 $_MODULE['<{artcokiechoicespro}prestashop>banner-preview_d3d2e617335f08df83599665eef8a418'] = 'Chiudi';
 $_MODULE['<{artcokiechoicespro}prestashop>banner-preview_f3b134b92f875bac5905c700b1084396'] = 'L’anteprima usa le impostazioni grafiche correnti e i contenuti salvati. Le scelte di consenso non vengono registrate.';
+$_MODULE['<{artcokiechoicespro}prestashop>artcokiechoicespro_88250aac16688bd822a9fb840e3467d2'] = 'Compatibilità con temi personalizzati (sperimentale)';
+$_MODULE['<{artcokiechoicespro}prestashop>artcokiechoicespro_9f8c5ad4345078058b960704623163b1'] = 'Attiva solo se il tema o il page builder omette displayFooter. Il banner userà displayBeforeBodyClosingTag.';
+$_MODULE['<{artcokiechoicespro}prestashop>artcokiechoicespro_23abcf9ccda4f96eb20ad982c54bfb30'] = 'Seleziona un’impostazione valida per i temi personalizzati.';

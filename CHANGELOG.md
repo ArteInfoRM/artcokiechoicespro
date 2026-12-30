@@ -3,6 +3,13 @@ All notable changes to this project are documented below.
 
 ---
 
+## [1.8.2] - 2026-12-30
+
+- Add an optional experimental setting in Advanced settings for themes and page builders that omit `displayFooter`. The banner can use `displayBeforeBodyClosingTag` once per page. Existing shops keep the standard footer by default.
+- Document how to diagnose a missing banner and check the withdrawal link after switching hooks.
+
+Supported versions are PrestaShop 1.7.8.x / 8.x / 9.x.
+
 ## [1.8.1] - 2026-12-30
 
 - Show the same fallback colors in the settings form and the live banner when saved color values are missing or invalid.

@@ -287,7 +287,18 @@ Pinterestbot</code></pre>
 </ul>
 <p>Microsoft UET <code>ad_storage</code> is mapped to the advertising category.</p>
 <p>For Google Tag Assistant validation, keep Art Cookie Choices Pro before any GA4, Google Tag Manager, Google Ads or Conversion Linker module in the PrestaShop <code>displayHeader</code> hook order. The module sets Consent Mode defaults in the header, and Google requires those defaults to run before any tag reads consent state.</p>
+<h2>FAQ</h2>
+<h3>Why is the banner missing even though its stylesheet loads?</h3>
+<p>In rare cases, a third-party theme or a custom footer built with a page builder such as Creative Elements omits the standard PrestaShop <code>displayFooter</code> hook. The module can still load its stylesheet through <code>displayHeader</code>. A hook listed under <strong>Design &gt; Positions</strong> only produces visible content when the page layout includes its output.</p>
+<p>Open the shop in a fresh private session. If the page source contains <code>artcookiechoicespro.css</code> but both <code>cookiechoices-consentmode.js</code> and <code>cookieChoices.showBanner</code> are missing, check the footer layout. If both scripts are present, check the browser console for JavaScript errors before changing the hook.</p>
+<ol>
+<li>For an existing installation, run the standard module upgrade to 1.8.2 or later to register <code>displayBeforeBodyClosingTag</code>. No reset or manual code changes are required.</li>
+<li>In <strong>Advanced settings</strong>, enable <strong>Custom theme compatibility (experimental)</strong> and save.</li>
+<li>Clear the PrestaShop, page builder and full-page caches. Test the home, product and checkout pages in fresh private sessions. Check that the banner appears once and that saved choices persist.</li>
+</ol>
+<p>The option is off by default. It moves only the banner to <code>displayBeforeBodyClosingTag</code>. Check that your layout includes this hook and that visitors can still reopen their preferences, as the withdrawal link keeps its configured footer position. If the theme omits both hooks, ask the theme provider to restore one. Disable the option to return to <code>displayFooter</code>.</p>
 <h2>Release Notes</h2>
+<p>Version <code>1.8.2</code> adds experimental support for custom footers on PrestaShop 1.7.8.x / 8.x / 9.x. Run the module upgrade to register the optional hook. See the FAQ above before enabling it.</p>
 <p>Version <code>1.8.0</code> adds five layouts alongside the classic banner and an interactive preview in Advanced settings. Existing shops retain the classic layout until you select another one. Clear the PrestaShop cache after upgrading and check any theme overrides of the banner templates.</p>
 <p>Version <code>1.7.1</code> adds Tec Theme font reuse and fixes saving disabled switches and restoring the video player after consent.</p>
 <p>Version <code>1.7.0</code> adds independent consent for embedded media and external fonts, local Google Fonts caching, configurable GA4 and Matomo tracking, and selective cookie cleanup. Tracking controls are now in Advanced settings. Run the native module upgrade to register the output hook and clear page and asset caches. Review the <a href="CHANGELOG.md">changelog</a> for all changes.</p>

@@ -294,7 +294,23 @@ PrestaShop `displayHeader` hook order. The module sets Consent Mode
 defaults in the header, and Google requires those defaults to run before any tag
 reads consent state.
 
+## FAQ
+
+### Why is the banner missing even though its stylesheet loads?
+
+In rare cases, a third-party theme or a custom footer built with a page builder such as Creative Elements omits the standard PrestaShop `displayFooter` hook. The module can still load its stylesheet through `displayHeader`. A hook listed under **Design > Positions** only produces visible content when the page layout includes its output.
+
+Open the shop in a fresh private session. If the page source contains `artcookiechoicespro.css` but both `cookiechoices-consentmode.js` and `cookieChoices.showBanner` are missing, check the footer layout. If both scripts are present, check the browser console for JavaScript errors before changing the hook.
+
+1. For an existing installation, run the standard module upgrade to 1.8.2 or later to register `displayBeforeBodyClosingTag`. No reset or manual code changes are required.
+2. In **Advanced settings**, enable **Custom theme compatibility (experimental)** and save.
+3. Clear the PrestaShop, page builder and full-page caches. Test the home, product and checkout pages in fresh private sessions. Check that the banner appears once and that saved choices persist.
+
+The option is off by default. It moves only the banner to `displayBeforeBodyClosingTag`. Check that your layout includes this hook and that visitors can still reopen their preferences, as the withdrawal link keeps its configured footer position. If the theme omits both hooks, ask the theme provider to restore one. Disable the option to return to `displayFooter`.
+
 ## Release Notes
+
+Version `1.8.2` adds experimental support for custom footers on PrestaShop 1.7.8.x / 8.x / 9.x. Run the module upgrade to register the optional hook. See the FAQ above before enabling it.
 
 Version `1.8.0` adds five layouts alongside the classic banner and an interactive preview in Advanced settings. Existing shops retain the classic layout until you select another one. Clear the PrestaShop cache after upgrading and check any theme overrides of the banner templates.
 
