@@ -7,7 +7,7 @@
  *  @author    Arte e Informatica <shop@tecnoacquisti.com>
  *  @copyright 2009-2026 Arte e Informatica
  *  @license   One Paid Licence By WebSite Using This Module. No Rent. No Sell. No Share.
- *  @version   1.8.2
+ *  @version   1.8.3
  */
 use Tecnoacquisti\CookieChoices\LocalGoogleFonts;
 
@@ -24,7 +24,7 @@ class ArtCokiechoicespro extends Module
     {
         $this->name = 'artcokiechoicespro';
         $this->tab = 'front_office_features';
-        $this->version = '1.8.2';
+        $this->version = '1.8.3';
         $this->author = 'Tecnoacquisti.com';
         $this->need_instance = 0;
 
@@ -761,8 +761,8 @@ class ArtCokiechoicespro extends Module
                 'name' => $name,
                 'is_bool' => true,
                 'values' => [
-                    ['id' => $name . '_on', 'value' => true, 'label' => $this->l('Enabled')],
-                    ['id' => $name . '_off', 'value' => false, 'label' => $this->l('Disabled')],
+                    ['id' => $name . '_on', 'value' => 1, 'label' => $this->l('Enabled')],
+                    ['id' => $name . '_off', 'value' => 0, 'label' => $this->l('Disabled')],
                 ],
             ];
         }
@@ -1199,8 +1199,8 @@ class ArtCokiechoicespro extends Module
                         'name' => 'ARTCOKIECHOICESPRO_BODY_BANNER',
                         'is_bool' => true,
                         'values' => [
-                            ['id' => 'body_banner_on', 'value' => true, 'label' => $this->l('Enabled')],
-                            ['id' => 'body_banner_off', 'value' => false, 'label' => $this->l('Disabled')],
+                            ['id' => 'body_banner_on', 'value' => 1, 'label' => $this->l('Enabled')],
+                            ['id' => 'body_banner_off', 'value' => 0, 'label' => $this->l('Disabled')],
                         ],
                         'desc' => $this->l('Enable only if your theme or page builder omits displayFooter. The banner will use displayBeforeBodyClosingTag.'),
                     ],
@@ -1241,12 +1241,12 @@ class ArtCokiechoicespro extends Module
                         'values' => [
                             [
                                 'id' => 'active_on',
-                                'value' => true,
+                                'value' => 1,
                                 'label' => $this->l('Enabled'),
                             ],
                             [
                                 'id' => 'active_off',
-                                'value' => false,
+                                'value' => 0,
                                 'label' => $this->l('Disabled'),
                             ],
                         ],
@@ -1278,12 +1278,12 @@ class ArtCokiechoicespro extends Module
                         'values' => [
                             [
                                 'id' => 'active_on',
-                                'value' => true,
+                                'value' => 1,
                                 'label' => $this->l('Enabled'),
                             ],
                             [
                                 'id' => 'active_off',
-                                'value' => false,
+                                'value' => 0,
                                 'label' => $this->l('Disabled'),
                             ],
                         ],
@@ -1313,12 +1313,12 @@ class ArtCokiechoicespro extends Module
                         'values' => [
                             [
                                 'id' => 'auto_consent_version_on',
-                                'value' => true,
+                                'value' => 1,
                                 'label' => $this->l('Enabled'),
                             ],
                             [
                                 'id' => 'auto_consent_version_off',
-                                'value' => false,
+                                'value' => 0,
                                 'label' => $this->l('Disabled'),
                             ],
                         ],
@@ -1332,12 +1332,12 @@ class ArtCokiechoicespro extends Module
                         'values' => [
                             [
                                 'id' => 'active_on',
-                                'value' => true,
+                                'value' => 1,
                                 'label' => $this->l('Enabled'),
                             ],
                             [
                                 'id' => 'active_off',
-                                'value' => false,
+                                'value' => 0,
                                 'label' => $this->l('Disabled'),
                             ],
                         ],
@@ -1420,12 +1420,12 @@ class ArtCokiechoicespro extends Module
                         'values' => [
                             [
                                 'id' => 'consent_log_on',
-                                'value' => true,
+                                'value' => 1,
                                 'label' => $this->l('Enabled'),
                             ],
                             [
                                 'id' => 'consent_log_off',
-                                'value' => false,
+                                'value' => 0,
                                 'label' => $this->l('Disabled'),
                             ],
                         ],
@@ -1481,12 +1481,12 @@ class ArtCokiechoicespro extends Module
                         'values' => [
                             [
                                 'id' => 'active_on',
-                                'value' => true,
+                                'value' => 1,
                                 'label' => $this->l('Enabled'),
                             ],
                             [
                                 'id' => 'active_off',
-                                'value' => false,
+                                'value' => 0,
                                 'label' => $this->l('Disabled'),
                             ],
                         ],
@@ -1500,12 +1500,12 @@ class ArtCokiechoicespro extends Module
                         'values' => [
                             [
                                 'id' => 'consent_mode_on',
-                                'value' => true,
+                                'value' => 1,
                                 'label' => $this->l('Enabled'),
                             ],
                             [
                                 'id' => 'consent_mode_off',
-                                'value' => false,
+                                'value' => 0,
                                 'label' => $this->l('Disabled'),
                             ],
                         ],
@@ -1612,12 +1612,12 @@ class ArtCokiechoicespro extends Module
                         'values' => [
                             [
                                 'id' => 'functional_on',
-                                'value' => true,
+                                'value' => 1,
                                 'label' => $this->l('Enabled'),
                             ],
                             [
                                 'id' => 'functional_off',
-                                'value' => false,
+                                'value' => 0,
                                 'label' => $this->l('Disabled'),
                             ],
                         ],
@@ -1631,12 +1631,12 @@ class ArtCokiechoicespro extends Module
                         'values' => [
                             [
                                 'id' => 'analytics_on',
-                                'value' => true,
+                                'value' => 1,
                                 'label' => $this->l('Enabled'),
                             ],
                             [
                                 'id' => 'analytics_off',
-                                'value' => false,
+                                'value' => 0,
                                 'label' => $this->l('Disabled'),
                             ],
                         ],
@@ -1650,12 +1650,12 @@ class ArtCokiechoicespro extends Module
                         'values' => [
                             [
                                 'id' => 'performance_on',
-                                'value' => true,
+                                'value' => 1,
                                 'label' => $this->l('Enabled'),
                             ],
                             [
                                 'id' => 'performance_off',
-                                'value' => false,
+                                'value' => 0,
                                 'label' => $this->l('Disabled'),
                             ],
                         ],
@@ -1669,12 +1669,12 @@ class ArtCokiechoicespro extends Module
                         'values' => [
                             [
                                 'id' => 'marketing_on',
-                                'value' => true,
+                                'value' => 1,
                                 'label' => $this->l('Enabled'),
                             ],
                             [
                                 'id' => 'marketing_off',
-                                'value' => false,
+                                'value' => 0,
                                 'label' => $this->l('Disabled'),
                             ],
                         ],
@@ -1688,12 +1688,12 @@ class ArtCokiechoicespro extends Module
                         'values' => [
                             [
                                 'id' => 'other_on',
-                                'value' => true,
+                                'value' => 1,
                                 'label' => $this->l('Enabled'),
                             ],
                             [
                                 'id' => 'other_off',
-                                'value' => false,
+                                'value' => 0,
                                 'label' => $this->l('Disabled'),
                             ],
                         ],

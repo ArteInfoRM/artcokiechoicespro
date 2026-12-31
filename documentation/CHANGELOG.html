@@ -116,6 +116,13 @@
 <h1>Changelog</h1>
 <p>All notable changes to this project are documented below.</p>
 <hr>
+<h2>[1.8.3] - 2026-12-31</h2>
+<ul>
+<li>Fix saving <strong>Custom theme compatibility (experimental)</strong> when set to <strong>No</strong>. Shops can switch back to the standard footer without a validation error.</li>
+<li>Use explicit 0 and 1 values for banner, consent and tracking switches so the settings form submits both choices consistently.</li>
+<li>Add regression tests for rendered switch values, saving and reloading settings, and rejecting malformed input.</li>
+</ul>
+<p>Supported versions are PrestaShop 1.7.8.x / 8.x / 9.x.</p>
 <h2>[1.8.2] - 2026-12-30</h2>
 <ul>
 <li>Add an optional experimental setting in Advanced settings for themes and page builders that omit <code>displayFooter</code>. The banner can use <code>displayBeforeBodyClosingTag</code> once per page. Existing shops keep the standard footer by default.</li>

@@ -1,6 +1,6 @@
 # Art Cookie Choices Pro
 
-Art Cookie Choices Pro is a PrestaShop module by Tecnoacquisti.com / Arte e
+Art Cookie Choices Pro is a PrestaShop module by Tecnoacquisti.com® / Arte e
 Informatica for managing a GDPR-oriented cookie banner with granular consent
 preferences.
 
@@ -309,6 +309,8 @@ Open the shop in a fresh private session. If the page source contains `artcookie
 The option is off by default. It moves only the banner to `displayBeforeBodyClosingTag`. Check that your layout includes this hook and that visitors can still reopen their preferences, as the withdrawal link keeps its configured footer position. If the theme omits both hooks, ask the theme provider to restore one. Disable the option to return to `displayFooter`.
 
 ## Release Notes
+
+Version `1.8.3` fixes saving disabled switches on PrestaShop 1.7.8.x / 8.x / 9.x. If you previously received a validation error, reopen **Advanced settings**, set **Custom theme compatibility (experimental)** to **No** and save again. No module reset is required.
 
 Version `1.8.2` adds experimental support for custom footers on PrestaShop 1.7.8.x / 8.x / 9.x. Run the module upgrade to register the optional hook. See the FAQ above before enabling it.
 
