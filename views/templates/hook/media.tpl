@@ -1,11 +1,11 @@
 {*
 **
-*  2009-2026 Tecnoacquisti.com
+*  2009-2027 Tecnoacquisti.com
 *
 *  For support feel free to contact us on our website at http://www.arteinformatica.eu
 *
 *  @author    Arte e Informatica <shop@tecnoacquisti.com>
-*  @copyright 2009-2026 Arte e Informatica
+*  @copyright 2009-2027 Arte e Informatica
 *  @license   One Paid Licence By WebSite Using This Module. No Rent. No Sell. No Share.
 *
 *}
@@ -115,6 +115,8 @@
           window.artFastYoutube.prepare(node);
         }
         if (!fast && name && node.hasAttribute('data-acc-src')) {
+          // Restore deferred frames after the parser finishes initializing them.
+          if (document.readyState === 'loading') return;
           node.removeAttribute('data-acc-src');
           nativeSet.call(node, 'src', value);
         }
@@ -147,6 +149,12 @@
           if (!defer(this, 'src', value)) src.set.call(this, value);
         }
       });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function () {
+        if (granted) scan(document);
+      }, {once: true});
     }
 
     new MutationObserver(function (records) {

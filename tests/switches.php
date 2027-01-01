@@ -1,8 +1,8 @@
 <?php
 /**
- * 2009-2026 Tecnoacquisti.com
+ * 2009-2027 Tecnoacquisti.com
  *
- * @copyright 2009-2026 Arte e Informatica
+ * @copyright 2009-2027 Arte e Informatica
  * @license   One Paid Licence By WebSite Using This Module. No Rent. No Sell. No Share.
  */
 

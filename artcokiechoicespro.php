@@ -1,18 +1,22 @@
 <?php
 /**
- *  2009-2026 Tecnoacquisti.com
+ *  2009-2027 Tecnoacquisti.com
  *
  *  For support feel free to contact us on our website at http://www.tecnoacquisti.com
  *
  *  @author    Arte e Informatica <shop@tecnoacquisti.com>
- *  @copyright 2009-2026 Arte e Informatica
+ *  @copyright 2009-2027 Arte e Informatica
  *  @license   One Paid Licence By WebSite Using This Module. No Rent. No Sell. No Share.
- *  @version   1.8.3
+ *  @version   1.8.4
  */
 use Tecnoacquisti\CookieChoices\LocalGoogleFonts;
 
 if (!defined('_PS_VERSION_')) {
     exit;
+}
+
+if (PHP_VERSION_ID >= 80100 && version_compare(_PS_VERSION_, '8.2.0', '>=')) {
+    require_once __DIR__ . '/src/Modern/Mcp/ConsentTool.php';
 }
 
 class ArtCokiechoicespro extends Module
@@ -24,7 +28,7 @@ class ArtCokiechoicespro extends Module
     {
         $this->name = 'artcokiechoicespro';
         $this->tab = 'front_office_features';
-        $this->version = '1.8.3';
+        $this->version = '1.8.4';
         $this->author = 'Tecnoacquisti.com';
         $this->need_instance = 0;
 
@@ -36,6 +40,40 @@ class ArtCokiechoicespro extends Module
         $this->description = $this->l('Manage cookie preferences, tracking consent and preventive blocking of embedded content and external fonts.');
 
         $this->ps_versions_compliancy = ['min' => '1.7.0.0', 'max' => _PS_VERSION_];
+    }
+
+    public function isMcpCompliant()
+    {
+        return PHP_VERSION_ID >= 80100 && version_compare(_PS_VERSION_, '8.2.0', '>=');
+    }
+
+    /**
+     * Return only policy settings, without visitor data or merchant-provided text.
+     */
+    public function getConsentConfigurationSummary()
+    {
+        $categories = [];
+        foreach ($this->getCookieCategoriesForFront((int) $this->context->language->id) as $category) {
+            $categories[] = ['key' => $category['key'], 'required' => $category['required']];
+        }
+
+        $media = [];
+        foreach (array_keys($this->mediaServices()) as $key) {
+            $media[strtolower($key)] = $this->mediaEnabled($key);
+        }
+        $hosts = $this->mediaHosts((string) Configuration::get('ACC_BLOCK_HOSTS'));
+        $fonts = $this->fontModes();
+        $providers = [];
+        foreach (array_keys($this->fontProviders()) as $key) {
+            $providers[strtolower($key)] = isset($fonts[$key]) ? $fonts[$key] : 'off';
+        }
+
+        return [
+            'categories' => $categories,
+            'media_blocking' => $media,
+            'custom_domain_count' => $hosts === false ? null : count($hosts),
+            'font_modes' => $providers,
+        ];
     }
 
     private function mediaServices()

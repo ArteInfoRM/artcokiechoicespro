@@ -160,6 +160,10 @@
 </ul>
 <h2>Compatibility</h2>
 <table><thead><tr><th>PrestaShop version</th><th>Status</th></tr></thead><tbody><tr><td>1.7.8.x</td><td>Supported</td></tr><tr><td>8.x</td><td>Supported</td></tr><tr><td>9.x</td><td>Supported</td></tr><tr><td>1.6.x</td><td>Not supported</td></tr></tbody></table>
+<h2>Optional read-only MCP tool</h2>
+<p>On PrestaShop 8.2.x / 9.x with PHP 8.1 or later and the official <code>ps_mcp_server</code>, an administrator can discover and enable <code>artcokiechoicespro-get_consent_settings</code>. After a file-only update, refresh module discovery in MCP Server and reconnect the client. A Reader can call the tool with an empty object (<code>{}</code>) in the current shop.</p>
+<p>An <code>ok</code> response includes <code>id_shop</code>, the banner category keys and required flags, media blocking switches (including <code>maps</code>), a count of distinct configured custom domains and font modes (<code>off</code>, <code>block</code> or <code>local</code>). An invalid custom domain list returns a null count. The switches describe the configured policy. They do not indicate whether a visitor accepted a category or whether a particular page loaded an external resource.</p>
+<p>The tool rejects arguments, including shop overrides. It returns <code>unavailable</code> outside a single active shop with both modules enabled, <code>invalid_arguments</code> for unexpected arguments reaching the method and <code>error</code> on an internal failure. It does not read consent logs, disclose hostnames or visitor choices, change settings or contact providers.</p>
 <h2>Installation</h2>
 <ol>
 <li>Download the release ZIP package.</li>

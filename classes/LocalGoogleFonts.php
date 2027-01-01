@@ -1,9 +1,9 @@
 <?php
 /**
- * 2009-2026 Tecnoacquisti.com
+ * 2009-2027 Tecnoacquisti.com
  *
  * @author    Tecnoacquisti.com <helpdesk@tecnoacquisti.com>
- * @copyright 2009-2026 Tecnoacquisti.com
+ * @copyright 2009-2027 Tecnoacquisti.com
  * @license   https://opensource.org/licenses/AFL-3.0 Academic Free License version 3.0
  */
 // Adapted from Tec Theme LocalGoogleFonts for PrestaShop 1.7 through 9.

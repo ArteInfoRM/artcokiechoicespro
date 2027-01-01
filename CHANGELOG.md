@@ -3,6 +3,15 @@ All notable changes to this project are documented below.
 
 ---
 
+## [1.8.4] - 2027-01-01
+
+- Add an optional read-only MCP tool for the current shop's consent categories, media blocking settings and font modes.
+- Restore deferred external frames after page parsing when the visitor has already granted media consent.
+
+Supported versions are PrestaShop 1.7.8.x / 8.x / 9.x.
+
+After upgrading, clear the Smarty and page caches. To use the optional MCP tool on PrestaShop 8.2.x / 9.x with PHP 8.1 or later, refresh module discovery in the official MCP Server and enable the tool for authorized readers.
+
 ## [1.8.3] - 2026-12-31
 
 - Fix saving **Custom theme compatibility (experimental)** when set to **No**. Shops can switch back to the standard footer without a validation error.

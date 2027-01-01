@@ -65,6 +65,27 @@ Use separate links for Material Icons and text fonts. Review mixed stylesheets, 
 | 9.x | Supported |
 | 1.6.x | Not supported |
 
+## Optional read-only MCP tool
+
+On PrestaShop 8.2.x / 9.x with PHP 8.1 or later and the official
+`ps_mcp_server`, an administrator can discover and enable
+`artcokiechoicespro-get_consent_settings`. After a file-only update, refresh
+module discovery in MCP Server and reconnect the client. A Reader can call
+the tool with an empty object (`{}`) in the current shop.
+
+An `ok` response includes `id_shop`, the banner category keys and required
+flags, media blocking switches (including `maps`), a count of distinct
+configured custom domains and font modes (`off`, `block` or `local`).
+An invalid custom domain list returns a null count. The switches describe
+the configured policy. They do not indicate whether a visitor accepted a
+category or whether a particular page loaded an external resource.
+
+The tool rejects arguments, including shop overrides. It returns
+`unavailable` outside a single active shop with both modules enabled,
+`invalid_arguments` for unexpected arguments reaching the method and
+`error` on an internal failure. It does not read consent logs, disclose
+hostnames or visitor choices, change settings or contact providers.
+
 ## Installation
 
 1. Download the release ZIP package.
